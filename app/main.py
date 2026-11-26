@@ -569,7 +569,7 @@ def artifact_figure(run_id: str, kind: str = "map") -> Response:
 def export_run(run_id: str, fmt: str) -> Response:
     run = load_run(run_id)
     fmt = fmt.lower()
-    if fmt not in MEDIA and fmt != "proposal":
+    if fmt not in MEDIA and fmt not in {"proposal", "docx_doc", "md_doc"}:
         raise HTTPException(400, "format non supporté")
     if run.get("kind") == "document" and fmt in {"docx", "docx_doc", "md", "md_doc"}:
         doc = load_doc(run["document"]["id"])

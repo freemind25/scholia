@@ -242,6 +242,20 @@ GENERIC = {
     "related", "provides", "provide", "shows", "show", "using", "based", "studies", "study",
     "article", "articles", "paper", "papers", "approach", "approaches", "including", "respect",
     "knowledge", "understanding", "evidence", "literature", "article", "articles", "role",
+    # termes académiques génériques : mauvais libellés d'axe quand ils passent seuls
+    "accurate", "accuracy", "experiment", "experiments", "experimental", "contact", "contacts",
+    "computational", "computation", "evaluation", "evaluations", "evaluate", "comparison",
+    "performance", "dataset", "datasets", "technique", "techniques", "method", "methods",
+    "model", "models", "work", "works", "benchmark", "benchmarks", "analysis", "analyses",
+    "assessment", "measure", "measures", "measurement", "measurements", "parameter", "parameters",
+    "condition", "conditions", "process", "processes", "system", "systems", "methodology",
+    "framework", "frameworks", "task", "tasks", "setting", "settings", "context",
+    "activity", "activities", "dependencies", "dependency", "influence", "differences",
+    "prediction", "predictions", "improving", "promote", "promotes", "promoted", "existing",
+    "recently", "integrating", "integrated", "address", "addresses", "associated", "associate",
+    "proposed", "conducted", "reported", "observed", "suggest", "suggests", "suggested",
+    "predicting", "predicted", "target", "targets", "factor", "factors", "architecture",
+    "architectures", "learning", "neural", "series", "feature", "features", "value", "values",
 }
 
 
@@ -274,7 +288,7 @@ def _label_cluster(
     ]
 
     best = None
-    for pool, share in ((multi, 0.25), (single, 0.4)):
+    for pool, share in ((multi, 0.2), (single, 0.55)):
         for phrase in ranked(pool, share):
             if not _too_close(phrase, taken):
                 best = phrase
@@ -293,12 +307,33 @@ def _label_cluster(
         options = [t for t, _ in _keyphrases([corpus], top=6) if t not in STOP and not _too_close(t, taken)]
         best = options[0] if options else f"axe {len(taken) + 1}"
 
-    keywords = []
-    for phrase, _f in all_phrases:
+    keywords: list[str] = []
+    scored_kw: list[tuple[float, str]] = []
+    for phrase, freq in all_phrases:
         if phrase == best or phrase in taken or _too_close(phrase, {best}):
             continue
-        if sum(1 for i in members if _contains(texts[i], phrase)) >= 2:
+        if phrase.count(" ") == 0 and (phrase in GENERIC or len(phrase) < 7):
+            continue
+        inside = sum(1 for i in members if _contains(texts[i], phrase))
+        if inside < max(2, len(members) * 0.3):
+            continue
+        purity = inside / max(1, len(members))
+        exclusivity = len(members) / max(1, freq)
+        bonus = 1.15 if phrase.count(" ") == 1 else 1.0
+        scored_kw.append((purity * exclusivity * bonus, phrase))
+    scored_kw.sort(reverse=True)
+    # priorité aux locutions (deux mots) : plus informatives qu'un mot isolé
+    for want_multi in (True, False):
+        for _s, phrase in scored_kw:
+            if (phrase.count(" ") == 1) != want_multi:
+                continue
+            if want_multi is False and len(keywords) >= 2:
+                break
+            if any(_too_close(phrase, {k.lower()}) for k in keywords):
+                continue
             keywords.append(_theme_label(phrase))
+            if len(keywords) == 3:
+                break
         if len(keywords) >= 3:
             break
     return best, keywords
