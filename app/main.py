@@ -177,8 +177,10 @@ def _asset_version() -> str:
     """Empreinte des fichiers statiques : change dès qu'un JS/CSS change."""
     digest = hashlib.md5()
     for path in sorted((STATIC / "js").glob("*.js")) + sorted((STATIC / "css").glob("*.css")):
-        stat = path.stat()
-        digest.update(f"{path.name}:{stat.st_size}:{int(stat.st_mtime)}".encode())
+        # Empreinte du CONTENU (et non des dates) : un redéploiement à
+        # l'identique ne déclenche donc pas de faux bandeau « nouvelle version ».
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
     return digest.hexdigest()[:10]
 
 
