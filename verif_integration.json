@@ -1,0 +1,768 @@
+{
+ "pages": {
+  "/": {
+   "status": 200,
+   "bytes": 23204,
+   "ms": 294
+  },
+  "/app": {
+   "status": 200,
+   "bytes": 3602,
+   "ms": 288
+  },
+  "/api/docs": {
+   "status": 200,
+   "bytes": 1006,
+   "ms": 278
+  },
+  "/openapi.json": {
+   "status": 200,
+   "bytes": 16479,
+   "ms": 270,
+   "paths": [
+    "/",
+    "/api/documents",
+    "/api/documents/analyse",
+    "/api/documents/ask",
+    "/api/documents/{doc_id}",
+    "/api/documents/{doc_id}/ask",
+    "/api/health",
+    "/api/runs",
+    "/api/runs/{run_id}",
+    "/api/runs/{run_id}/artifacts/figure.svg",
+    "/api/runs/{run_id}/export/{fmt}",
+    "/api/runs/{run_id}/refine",
+    "/api/runs/{run_id}/themes/{index}",
+    "/api/search",
+    "/api/stats",
+    "/api/tools/citation",
+    "/api/tools/detect",
+    "/api/tools/humanize",
+    "/api/tools/outline",
+    "/api/tools/summarize",
+    "/app"
+   ]
+  },
+  "/api/health": {
+   "status": 200,
+   "bytes": 163,
+   "ms": 262,
+   "json": {
+    "ok": true,
+    "modes": [
+     "lite",
+     "review",
+     "slides",
+     "figure",
+     "grant",
+     "pdf"
+    ],
+    "time": "2026-11-26T16:56:02.688791+00:00",
+    "storage": {
+     "ephemeral": true,
+     "runs": 0,
+     "documents": 0
+    }
+   }
+  }
+ },
+ "search": {
+  "status": 200,
+  "ms": 881,
+  "count": 37,
+  "per_source": {
+   "OpenAlex": 20,
+   "arXiv": 10,
+   "PubMed": 8
+  },
+  "errors": {},
+  "sample": [
+   {
+    "title": "Web-based design and analysis tools for CRISPR base editing",
+    "year": 2018,
+    "doi": "10.1186/s12859-018-2585-4",
+    "cites": 210,
+    "db": "OpenAlex"
+   },
+   {
+    "title": "In vivo CRISPR base editing of PCSK9 durably lowers cholesterol in pri",
+    "year": 2021,
+    "doi": "10.1038/s41586-021-03534-y",
+    "cites": 878,
+    "db": "OpenAlex"
+   },
+   {
+    "title": "GalNAc-Lipid nanoparticles enable non-LDLR dependent hepatic delivery ",
+    "year": 2023,
+    "doi": "10.1038/s41467-023-37465-1",
+    "cites": 206,
+    "db": "OpenAlex"
+   }
+  ],
+  "verif_urls": [
+   "https://doi.org/10.1186/s12859-018-2585-4",
+   "https://doi.org/10.1038/s41586-021-03534-y",
+   "https://doi.org/10.1038/s41467-023-37465-1"
+  ]
+ },
+ "modes": {
+  "lite": {
+   "status": 200,
+   "ms": 662,
+   "run_id": "19b613c9622c",
+   "kind": null,
+   "n_sources": 17,
+   "databases": {
+    "OpenAlex": 7,
+    "PubMed": 8,
+    "arXiv": 3
+   },
+   "n_themes": 2,
+   "window": "2004-2025",
+   "citations": 1791,
+   "sections": [
+    "Cadrage du corpus",
+    "Memory & Spindle",
+    "Traces",
+    "Méthodes et protocoles comparés",
+    "Résultats et force des preuves",
+    "Lacunes déclarées et perspectives"
+   ],
+   "themes": [
+    "Memory & Spindle",
+    "Traces"
+   ],
+   "steps": [
+    "Recherche fédérée",
+    "Lecture et indexation des abstracts",
+    "Regroupement thématique",
+    "Synthèse sourcée"
+   ],
+   "exports": {
+    "docx": {
+     "status": 200,
+     "bytes": 41881,
+     "check": "zip/OOXML OK"
+    },
+    "bib": {
+     "status": 200,
+     "bytes": 6751,
+     "check": "BibTeX OK"
+    },
+    "md": {
+     "status": 200,
+     "bytes": 9629,
+     "check": "texte OK"
+    }
+   },
+   "citations_check": {
+    "liens": 23,
+    "dangling": 0
+   },
+   "sources_sample": [
+    {
+     "n": 1,
+     "titre": "Abnormal Sleep Spindles, Memory Consolidation, and Schizophr",
+     "annee": 2019,
+     "doi": "10.1146/annurev-clinpsy-050718-095754",
+     "base": "OpenAlex + PubMed"
+    },
+    {
+     "n": 2,
+     "titre": "Memory Consolidation Is Linked to Spindle-Mediated Informati",
+     "annee": 2018,
+     "doi": "10.1016/j.cub.2018.01.087",
+     "base": "OpenAlex"
+    },
+    {
+     "n": 3,
+     "titre": "Sleep Spindles Preferentially Consolidate Weakly Encoded Mem",
+     "annee": 2021,
+     "doi": "10.1523/jneurosci.0818-20.2021",
+     "base": "OpenAlex"
+    }
+   ]
+  },
+  "review": {
+   "status": 200,
+   "ms": 1477,
+   "run_id": "8557b5de1a28",
+   "kind": null,
+   "n_sources": 33,
+   "databases": {
+    "OpenAlex": 26,
+    "PubMed": 13
+   },
+   "n_themes": 3,
+   "window": "2017-2025",
+   "citations": 1849,
+   "sections": [
+    "Cadrage du corpus",
+    "Freshwater & Microplastics",
+    "Density Separation",
+    "Contamination",
+    "Méthodes et protocoles comparés",
+    "Résultats et force des preuves",
+    "Lacunes déclarées et perspectives"
+   ],
+   "themes": [
+    "Freshwater & Microplastics",
+    "Density Separation",
+    "Contamination"
+   ],
+   "steps": [
+    "Recherche fédérée",
+    "Lecture et indexation des abstracts",
+    "Regroupement thématique",
+    "Synthèse sourcée",
+    "Génération de la figure"
+   ],
+   "exports": {
+    "docx": {
+     "status": 200,
+     "bytes": 44035,
+     "check": "zip/OOXML OK"
+    },
+    "pptx": {
+     "status": 200,
+     "bytes": 77563,
+     "check": "zip/OOXML OK"
+    },
+    "bib": {
+     "status": 200,
+     "bytes": 15418,
+     "check": "BibTeX OK"
+    },
+    "ris": {
+     "status": 200,
+     "bytes": 63992,
+     "check": "RIS OK"
+    },
+    "md": {
+     "status": 200,
+     "bytes": 14817,
+     "check": "texte OK"
+    },
+    "csv": {
+     "status": 200,
+     "bytes": 62295,
+     "check": "CSV OK"
+    },
+    "figure": {
+     "status": 200,
+     "bytes": 8764,
+     "check": "SVG OK"
+    }
+   },
+   "citations_check": {
+    "liens": 27,
+    "dangling": 0
+   },
+   "sources_sample": [
+    {
+     "n": 1,
+     "titre": "Research Progress of Microplastics in Freshwater Sediments i",
+     "annee": 2020,
+     "doi": "10.1007/s11356-020-09473-x",
+     "base": "OpenAlex + PubMed"
+    },
+    {
+     "n": 2,
+     "titre": "Protocol for extraction and analysis of microplastics in fre",
+     "annee": 2025,
+     "doi": "10.1016/j.xpro.2025.104057",
+     "base": "OpenAlex"
+    },
+    {
+     "n": 3,
+     "titre": "Buoyant microplastics in freshwater sediments – How do they ",
+     "annee": 2022,
+     "doi": "10.1016/j.scitotenv.2022.160489",
+     "base": "OpenAlex + PubMed"
+    }
+   ]
+  },
+  "slides": {
+   "status": 200,
+   "ms": 959,
+   "run_id": "c2fb089dbf37",
+   "kind": null,
+   "n_sources": 36,
+   "databases": {
+    "OpenAlex": 22,
+    "arXiv": 12,
+    "PubMed": 9
+   },
+   "n_themes": 3,
+   "window": "2021-2026",
+   "citations": 249,
+   "sections": [
+    "Cadrage du corpus",
+    "Forecasting & Transformer",
+    "Sequential & Energy",
+    "Mechanism",
+    "Méthodes et protocoles comparés",
+    "Résultats et force des preuves",
+    "Lacunes déclarées et perspectives"
+   ],
+   "themes": [
+    "Forecasting & Transformer",
+    "Sequential & Energy",
+    "Mechanism"
+   ],
+   "steps": [
+    "Recherche fédérée",
+    "Lecture et indexation des abstracts",
+    "Regroupement thématique",
+    "Synthèse sourcée",
+    "Génération de la figure"
+   ],
+   "exports": {
+    "pptx": {
+     "status": 200,
+     "bytes": 77471,
+     "check": "zip/OOXML OK"
+    },
+    "docx": {
+     "status": 200,
+     "bytes": 43797,
+     "check": "zip/OOXML OK"
+    },
+    "bib": {
+     "status": 200,
+     "bytes": 15359,
+     "check": "BibTeX OK"
+    },
+    "figure": {
+     "status": 200,
+     "bytes": 8374,
+     "check": "SVG OK"
+    }
+   },
+   "citations_check": {
+    "liens": 27,
+    "dangling": 0
+   },
+   "sources_sample": [
+    {
+     "n": 1,
+     "titre": "Persistence Initialization: a novel adaptation of the Transf",
+     "annee": 2023,
+     "doi": "10.1007/s10489-023-04927-4",
+     "base": "OpenAlex + arXiv"
+    },
+    {
+     "n": 2,
+     "titre": "Transformer-based deep learning architecture for time series",
+     "annee": 2024,
+     "doi": "10.1016/j.simpa.2024.100716",
+     "base": "OpenAlex"
+    },
+    {
+     "n": 3,
+     "titre": "Learning Novel Transformer Architecture for Time-series Fore",
+     "annee": 2025,
+     "doi": "10.48550/arxiv.2502.13721",
+     "base": "OpenAlex + arXiv"
+    }
+   ]
+  },
+  "figure": {
+   "status": 200,
+   "ms": 1123,
+   "run_id": "6bcb8821a7cb",
+   "kind": null,
+   "n_sources": 36,
+   "databases": {
+    "OpenAlex": 24,
+    "PubMed": 9,
+    "arXiv": 8
+   },
+   "n_themes": 3,
+   "window": "2014-2026",
+   "citations": 6324,
+   "sections": [
+    "Cadrage du corpus",
+    "Structure & Protein",
+    "Machine Learning",
+    "Interactions",
+    "Méthodes et protocoles comparés",
+    "Résultats et force des preuves",
+    "Lacunes déclarées et perspectives"
+   ],
+   "themes": [
+    "Structure & Protein",
+    "Machine Learning",
+    "Interactions"
+   ],
+   "steps": [
+    "Recherche fédérée",
+    "Lecture et indexation des abstracts",
+    "Regroupement thématique",
+    "Synthèse sourcée",
+    "Génération de la figure"
+   ],
+   "exports": {
+    "figure": {
+     "status": 200,
+     "bytes": 7621,
+     "check": "SVG OK"
+    },
+    "csv": {
+     "status": 200,
+     "bytes": 60858,
+     "check": "CSV OK"
+    },
+    "bib": {
+     "status": 200,
+     "bytes": 14177,
+     "check": "BibTeX OK"
+    }
+   },
+   "citations_check": {
+    "liens": 27,
+    "dangling": 0
+   },
+   "sources_sample": [
+    {
+     "n": 1,
+     "titre": "Protein structure prediction via deep learning: an in-depth ",
+     "annee": 2025,
+     "doi": "10.3389/fphar.2025.1498662",
+     "base": "OpenAlex"
+    },
+    {
+     "n": 2,
+     "titre": "Analysis of distance‐based protein structure prediction by d",
+     "annee": 2019,
+     "doi": "10.1002/prot.25810",
+     "base": "OpenAlex"
+    },
+    {
+     "n": 3,
+     "titre": "Protein structure prediction using deep learning distance an",
+     "annee": 2021,
+     "doi": "10.1002/prot.26193",
+     "base": "OpenAlex"
+    }
+   ]
+  },
+  "grant": {
+   "status": 200,
+   "ms": 1172,
+   "run_id": "921b15fc1ee2",
+   "kind": null,
+   "n_sources": 36,
+   "databases": {
+    "OpenAlex": 30,
+    "PubMed": 10,
+    "arXiv": 1
+   },
+   "n_themes": 3,
+   "window": "1992-2026",
+   "citations": 6125,
+   "sections": [
+    "Cadrage du corpus",
+    "Macular Edema",
+    "Deep Learning",
+    "Artificial Intelligence",
+    "Méthodes et protocoles comparés",
+    "Résultats et force des preuves",
+    "Lacunes déclarées et perspectives"
+   ],
+   "themes": [
+    "Macular Edema",
+    "Deep Learning",
+    "Artificial Intelligence"
+   ],
+   "steps": [
+    "Recherche fédérée",
+    "Lecture et indexation des abstracts",
+    "Regroupement thématique",
+    "Synthèse sourcée",
+    "Rédaction de la trame de projet"
+   ],
+   "exports": {
+    "proposal": {
+     "status": 200,
+     "bytes": 42101,
+     "check": "zip/OOXML OK"
+    },
+    "docx": {
+     "status": 200,
+     "bytes": 44420,
+     "check": "zip/OOXML OK"
+    },
+    "bib": {
+     "status": 200,
+     "bytes": 15683,
+     "check": "BibTeX OK"
+    }
+   },
+   "citations_check": {
+    "liens": 27,
+    "dangling": 0
+   },
+   "sources_sample": [
+    {
+     "n": 1,
+     "titre": "Improvement of early detection of diabetic retinopathy--a pr",
+     "annee": 2003,
+     "doi": null,
+     "base": "OpenAlex"
+    },
+    {
+     "n": 2,
+     "titre": "Pivotal trial of an autonomous AI-based diagnostic system fo",
+     "annee": 2018,
+     "doi": "10.1038/s41746-018-0040-6",
+     "base": "OpenAlex + PubMed"
+    },
+    {
+     "n": 3,
+     "titre": "Pivotal Evaluation of an Artificial Intelligence System for ",
+     "annee": 2021,
+     "doi": "10.1001/jamanetworkopen.2021.34254",
+     "base": "OpenAlex + PubMed"
+    }
+   ]
+  }
+ },
+ "refine": {
+  "refine": {
+   "status": 200,
+   "ms": 1777,
+   "parent_id": "8557b5de1a28",
+   "n_sources": 36,
+   "query": "limiter aux études 2020-2026 sur les sédiments"
+  },
+  "rename_theme": {
+   "status": 200,
+   "result": {
+    "ok": true,
+    "label": "Microplastiques et sédiments"
+   }
+  }
+ },
+ "history": {
+  "status": 200,
+  "count": 6,
+  "modes": [
+   "figure",
+   "grant",
+   "lite",
+   "review",
+   "slides"
+  ],
+  "a_un_run_detaille": true
+ },
+ "documents": {
+  "upload": {
+   "status": 200,
+   "ms": 1767,
+   "pages": 15,
+   "words": 6537,
+   "images": 3,
+   "references": 9,
+   "title": "Attention Is All You Need"
+  },
+  "list": {
+   "status": 200,
+   "count": 1
+  },
+  "detail": {
+   "status": 200,
+   "pages_kb": 72,
+   "chunks": null
+  },
+  "run_pdf": {
+   "status": 200,
+   "ms": 150,
+   "sections": [
+    "Résumé et cadre",
+    "Passages pertinents — « positional encoding »",
+    "Méthode",
+    "Résultats",
+    "Limites déclarées"
+   ],
+   "stats": {
+    "pages": 15,
+    "words": 6537,
+    "images": 3,
+    "sections": 12,
+    "references": 9,
+    "ref_years": [
+     1958,
+     2017
+    ],
+    "chunks": 51
+   },
+   "pages_dans_extraits": [
+    1,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "run_pdf_exports": {
+   "docx_doc": {
+    "status": 200,
+    "bytes": 39357
+   },
+   "md_doc": {
+    "status": 200,
+    "bytes": 5201
+   }
+  },
+  "ask_id": {
+   "status": 200,
+   "hits": 3,
+   "pages": [
+    4,
+    3,
+    5
+   ]
+  },
+  "analyse_stateless": {
+   "status": 200,
+   "ms": 340,
+   "sections": 4
+  },
+  "ask_stateless": {
+   "status": 200,
+   "hits": 2
+  },
+  "delete": {
+   "status": 200
+  }
+ },
+ "tools": {
+  "summarize": {
+   "status": 200,
+   "ms": 125,
+   "cles": [
+    "bullets",
+    "key_terms",
+    "method",
+    "mode",
+    "paragraph",
+    "stats"
+   ],
+   "apercu": ""
+  },
+  "humanize": {
+   "status": 200,
+   "ms": 129,
+   "cles": [
+    "changes",
+    "method",
+    "n_changes",
+    "stats",
+    "text"
+   ],
+   "apercu": "Cette étude examine l'effet des microplastiques sur les sédiments lacustres. Nous avons échantillonn"
+  },
+  "detect": {
+   "status": 200,
+   "ms": 123,
+   "cles": [
+    "flagged",
+    "label",
+    "method",
+    "metrics",
+    "score",
+    "signals"
+   ],
+   "apercu": "58"
+  },
+  "outline": {
+   "status": 200,
+   "ms": 120,
+   "cles": [
+    "method",
+    "sections"
+   ],
+   "apercu": ""
+  },
+  "citation": {
+   "status": 200,
+   "ms": 411,
+   "records": 5
+  }
+ },
+ "stats": {
+  "status": 200,
+  "data": {
+   "runs": 7,
+   "sources_read": 194,
+   "modes": {
+    "lite": {
+     "label": "Lite",
+     "description": "Recherche rapide, 10 sources, synthèse courte",
+     "limit": 12,
+     "artifacts": [
+      "docx",
+      "bib",
+      "md"
+     ]
+    },
+    "review": {
+     "label": "Revue de littérature",
+     "description": "40 sources lues, synthèse thématique sourcée",
+     "limit": 40,
+     "artifacts": [
+      "docx",
+      "pptx",
+      "bib",
+      "ris",
+      "md",
+      "csv",
+      "figure"
+     ]
+    },
+    "slides": {
+     "label": "Diapositives",
+     "description": "Deck PowerPoint éditable avec notes d'orateur",
+     "limit": 28,
+     "artifacts": [
+      "pptx",
+      "docx",
+      "bib",
+      "figure"
+     ]
+    },
+    "figure": {
+     "label": "Figure scientifique",
+     "description": "Carte thématique et chronologie exportables en SVG",
+     "limit": 30,
+     "artifacts": [
+      "figure",
+      "csv",
+      "bib"
+     ]
+    },
+    "grant": {
+     "label": "Projet de financement",
+     "description": "Trame de projet : état de l'art, objectifs, risques",
+     "limit": 32,
+     "artifacts": [
+      "proposal",
+      "docx",
+      "bib"
+     ]
+    },
+    "pdf": {
+     "label": "Lecture de PDF",
+     "description": "Texte intégral d'un PDF : structure, extraits cités par page, questions",
+     "limit": 0,
+     "artifacts": [
+      "docx_doc",
+      "md_doc"
+     ]
+    }
+   }
+  }
+ }
+}
