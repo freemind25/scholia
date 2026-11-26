@@ -139,6 +139,21 @@ leur comptage, et la structure reste heuristique — les intitulés sont vérifi
 
 ---
 
+## 4 ter. Sept modes supplémentaires
+
+| Mode | Ce qu'il produit | Sorties |
+| --- | --- | --- |
+| `poster` | poster trois colonnes (problème / méthode / résultats) depuis le corpus | SVG vectoriel, PNG 2400 × 1697, `.docx` |
+| `peer` | grille d'évaluation en neuf points sur un manuscrit (`text` ou `document_id`) | `.docx`, `.md` |
+| `manuscript` | assemblage IMRaD sourcé, bibliographie cohérente | `.docx`, `.md`, `.bib` |
+| `data` | statistiques descriptives (années, bases, citations, revues) + trois graphiques | `.csv`, `.docx`, SVG |
+| `gap` | verdict explicite sur la lacune (lacunes déclarées, saturation, fraîcheur) | `.docx`, `.md` |
+| `design` | design recommandé, échantillon, plan d'analyse, calendrier, risques | `.docx`, `.md` |
+| `polish` | passe de lisibilité déterministe avec journal des modifications | `.docx`, `.md` |
+
+Les modes sans corpus (`peer`, `polish`) acceptent `text` ou `document_id` dans `POST /api/runs`.
+Aucun appel à un modèle de langage : tout est calculé par règles et statistiques.
+
 ## 5. Interface
 
 - **Landing** : hero « La recherche commence ici », composer avec sélection du mode et des bases,

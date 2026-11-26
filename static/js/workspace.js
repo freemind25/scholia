@@ -17,6 +17,8 @@
     pageQuery: '',
   };
 
+  const TEXT_MODES = new Set(['peer', 'polish']);
+
   const stage = document.getElementById('stage');
   const crumb = document.getElementById('crumb-title');
   const topPill = document.getElementById('top-pill');
@@ -86,6 +88,7 @@
   function modeIcon(id) {
     return ({
       lite: '⚡', review: '§', slides: '▤', figure: '◫', grant: '◆', pdf: '▥',
+      poster: '▦', peer: '✓', manuscript: '¶', data: '◔', gap: '◇', design: '⌗', polish: '✎',
     })[id] || '·';
   }
 
@@ -388,7 +391,11 @@
       try {
         run = await api('/api/runs', {
           method: 'POST',
-          body: JSON.stringify({ query, mode, sources, document_id: documentId || null }),
+          body: JSON.stringify({
+            query, mode, sources,
+            document_id: documentId || null,
+            text: TEXT_MODES.has(mode) ? query : null,
+          }),
         });
       } catch (err) {
         if (mode !== 'pdf' || !(documentPayload || state.docPayload)) throw err;
@@ -426,6 +433,7 @@
   function renderRun() {
     const run = state.run;
     if (!run) return renderEmpty();
+    if (run.kind === 'report') return renderReportRun();
     if (run.kind === 'document') return renderDocumentRun();
     const rev = run.review;
     const st = rev.stats;
@@ -829,6 +837,245 @@
     }
   }
 
+
+  /* ------------------------------------------------------------------ */
+  /* modes « rapport » (poster, pairs, manuscrit, données, lacune…)      */
+  /* ------------------------------------------------------------------ */
+  const REPORT_EXTRA_TAB = {
+    poster: ['poster', 'Poster'],
+    rubric: ['grille', 'Grille'],
+    stats: ['donnees', 'Données'],
+    diff: ['modifs', 'Modifications'],
+  };
+
+  function renderReportRun() {
+    const run = state.run;
+    const rep = run.report || { sections: [], extras: {} };
+    const kind = (rep.extras || {}).kind;
+    const st = (run.review || {}).stats || {};
+    crumb.textContent = run.mode_label;
+    topPill.textContent = run.mode_label;
+    topPill.className = 'pill accent';
+    dockInput.placeholder = 'Décrire un nouveau sujet ou coller un texte…';
+    dockHint.textContent = '↵ pour relancer';
+    dockMode.value = run.mode;
+    document.querySelectorAll('#mode-list [data-mode]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mode === run.mode);
+    });
+
+    const tabs = [['rapport', 'Rapport']];
+    if ((st.n_sources || 0) > 0) tabs.push(['sources', `Sources (${st.n_sources})`]);
+    if (REPORT_EXTRA_TAB[kind]) tabs.push(REPORT_EXTRA_TAB[kind]);
+    tabs.push(['journal', 'Journal du run']);
+    if (!tabs.some(([id]) => id === state.tab)) state.tab = 'rapport';
+
+    const extras = rep.extras || {};
+    const badge = kind === 'rubric'
+      ? `<span class="pill accent">${extras.score}% · ${esc(extras.recommendation || '')}</span>`
+      : kind === 'stats' ? `<span class="pill accent">${(extras.tables || []).length} tableaux</span>`
+        : kind === 'diff' ? `<span class="pill accent">${extras.metrics.modifications} modifications</span>`
+          : `<span class="pill accent">${run.mode_label}</span>`;
+
+    stage.innerHTML = `
+      <div class="run-head">
+        <div>
+          <div class="eyebrow">Run ${esc(run.id)} · ${esc(run.mode_label)} · ${new Date(run.created_at).toLocaleString('fr-FR')}</div>
+          <h1>${esc(rep.title || run.query)}</h1>
+          <div class="run-meta">
+            ${badge}
+            ${st.n_sources ? `<span class="pill">${st.n_sources} sources</span>` : ''}
+            ${st.year_min ? `<span class="pill">${esc(st.year_min)}–${esc(st.year_max)}</span>` : ''}
+            <span class="pill">${(run.elapsed_ms / 1000).toFixed(1)} s</span>
+          </div>
+        </div>
+        <div class="run-actions">
+          <a class="btn btn-primary btn-sm" href="/api/runs/${run.id}/export/docx">.docx</a>
+          <button class="btn btn-ghost btn-sm" id="btn-export-all">Tout exporter</button>
+          <button class="btn btn-quiet btn-sm" id="btn-new" title="Nouveau run">＋</button>
+        </div>
+      </div>
+
+      <div class="timeline">
+        ${run.steps.map((s) => `
+          <div class="tl-row">
+            <span class="tl-dot">✓</span>
+            <span class="tl-label">${esc(s.label)}</span>
+            <span class="tl-detail">${esc(s.detail)}</span>
+            <span class="tl-time">${s.duration_ms >= 1 ? s.duration_ms + ' ms' : '< 1 ms'}</span>
+          </div>`).join('')}
+      </div>
+
+      <div class="tabs" id="tabs">
+        ${tabs.map(([id, label]) => `<button class="tab" data-tab="${id}" aria-selected="${id === state.tab}">${esc(label)}</button>`).join('')}
+      </div>
+
+      <div id="tab-body"></div>
+    `;
+
+    document.getElementById('tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tab]');
+      if (!btn) return;
+      state.tab = btn.dataset.tab;
+      document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t === btn)));
+      renderReportTab();
+    });
+    document.getElementById('btn-export-all').addEventListener('click', () => openExports());
+    document.getElementById('btn-new').addEventListener('click', () => {
+      state.run = null; state.tab = 'rapport'; renderEmpty();
+    });
+    renderReportTab();
+  }
+
+  function reportEvidence(ev) {
+    const cites = (ev.cites || []).map((c) => `<button class="cite" data-cite="${c}">${c}</button>`).join('');
+    const pages = (ev.pages || []).map((p) => `<span class="cite page-cite">p. ${p}</span>`).join('');
+    return `<div class="ev"><p>« ${esc(ev.text)} » <span class="cites">${cites}${pages}</span></p></div>`;
+  }
+
+  function reportTables(extras, hostId) {
+    return (extras.tables || []).map((t) => `
+      <div class="card" style="padding:16px 18px; margin:16px 0">
+        <div class="eyebrow" style="margin-bottom:8px">${esc(t.heading)}</div>
+        <table style="width:100%; border-collapse:collapse; font-size:13px">
+          <thead><tr>${t.columns.map((c) => `<th style="text-align:left; padding:6px 8px; border-bottom:1px solid #E3DCCE; font-weight:600">${esc(c)}</th>`).join('')}</tr></thead>
+          <tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td style="padding:6px 8px; border-bottom:1px solid #F0EBE0; vertical-align:top">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>`).join('');
+  }
+
+  function viewReport(rep) {
+    const extras = rep.extras || {};
+    const lead = rep.lead ? `<p class="lead">${esc(rep.lead)}</p>` : '';
+    const sections = (rep.sections || []).map((s) => `
+      <section style="margin-top:22px">
+        <h2 style="font-family:var(--serif); font-size:21px; margin-bottom:8px">${esc(s.heading)}</h2>
+        ${(s.paragraphs || []).map((p) => `<p style="margin:6px 0 10px; line-height:1.62">${esc(p)}</p>`).join('')}
+        ${(s.bullets || []).length ? `<ul style="margin:8px 0 12px 18px; line-height:1.7">${s.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+        ${(s.evidence || []).map(reportEvidence).join('')}
+      </section>`).join('');
+    return `${lead}${sections}${reportTables(extras)}`;
+  }
+
+  function viewPosterView(run) {
+    const rep = run.report || {};
+    return `
+      <p class="lead">Poster rendu depuis ${esc(((rep.extras || {}).subtitle) || 'le corpus')} — ${rep.references ? rep.references.length : 0} références en pied de page.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 16px">
+        <a class="btn btn-primary btn-sm" href="/api/runs/${run.id}/artifacts/poster.png" download>Télécharger le PNG (2400 × 1697)</a>
+        <a class="btn btn-ghost btn-sm" href="/api/runs/${run.id}/artifacts/poster.svg" download>Version vectorielle (SVG)</a>
+        <a class="btn btn-quiet btn-sm" href="/api/runs/${run.id}/artifacts/poster.png" target="_blank" rel="noopener">Ouvrir en grand</a>
+      </div>
+      <div class="card" style="padding:10px; background:#fff">
+        <img src="/api/runs/${run.id}/artifacts/poster.png" alt="Poster académique"
+             style="width:100%; height:auto; display:block; border:1px solid #E3DCCE; border-radius:4px" />
+      </div>`;
+  }
+
+  function viewRubric(rep) {
+    const extras = rep.extras || {};
+    const counts = extras.counts || {};
+    const bar = (pct) => `<div style="height:8px; background:#EFEAE0; border-radius:99px; overflow:hidden; margin:10px 0 4px">
+        <div style="width:${pct}%; height:100%; background:${pct >= 80 ? 'var(--vert)' : pct >= 55 ? 'var(--or)' : 'var(--terra)'}"></div>
+      </div>`;
+    const items = (extras.items || []).map((i) => `
+      <tr>
+        <td style="padding:7px 8px; border-bottom:1px solid #F0EBE0">${esc(i.name)}</td>
+        <td style="padding:7px 8px; border-bottom:1px solid #F0EBE0">
+          <span class="pill ${i.status === 'ok' ? 'accent' : i.status === 'partial' ? 'warn' : ''}">${i.status === 'ok' ? 'présent' : i.status === 'partial' ? 'partiel' : 'absent'}</span>
+        </td>
+        <td style="padding:7px 8px; border-bottom:1px solid #F0EBE0">${i.score}/${i.max}</td>
+        <td style="padding:7px 8px; border-bottom:1px solid #F0EBE0; font-style:italic; color:#4A463E">${esc(i.quote || '—')}</td>
+      </tr>`).join('');
+    return `
+      <p class="lead">${esc(rep.lead || '')}</p>
+      <div class="card" style="padding:18px; margin:14px 0">
+        <div style="display:flex; justify-content:space-between; align-items:baseline">
+          <span class="eyebrow">Score de recevabilité</span>
+          <b style="font-family:var(--serif); font-size:24px">${extras.score}%</b>
+        </div>
+        ${bar(extras.score)}
+        <div class="small muted">${esc(extras.recommendation || '')} · ${counts.ok || 0} critères présents · ${counts.partial || 0} partiels · ${counts.missing || 0} absents</div>
+      </div>
+      <div class="card" style="padding:16px 18px">
+        <table style="width:100%; border-collapse:collapse; font-size:13px">
+          <thead><tr>
+            <th style="text-align:left; padding:6px 8px; border-bottom:1px solid #E3DCCE">Critère</th>
+            <th style="text-align:left; padding:6px 8px; border-bottom:1px solid #E3DCCE">Statut</th>
+            <th style="text-align:left; padding:6px 8px; border-bottom:1px solid #E3DCCE">Score</th>
+            <th style="text-align:left; padding:6px 8px; border-bottom:1px solid #E3DCCE">Citation du manuscrit</th>
+          </tr></thead>
+          <tbody>${items}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function viewData(run) {
+    const rep = run.report || {};
+    const extras = rep.extras || {};
+    const charts = (extras.charts || []).map((c) => `
+      <div class="card" style="padding:12px; margin:14px 0; background:#fff">
+        <img src="/api/runs/${run.id}/artifacts/chart/${c.route}.svg" alt="${esc(c.heading)}" style="width:100%; height:auto" />
+      </div>`).join('');
+    return `<p class="lead">${esc(rep.lead || '')}</p>${charts}${reportTables(extras)}
+      <a class="btn btn-ghost btn-sm" href="/api/runs/${run.id}/export/csv">Notices (.csv)</a>`;
+  }
+
+  function viewDiff(rep) {
+    const extras = rep.extras || {};
+    const m = extras.metrics || {};
+    const changes = (extras.changes || []).map((c) => `
+      <tr>
+        <td style="padding:6px 8px; border-bottom:1px solid #F0EBE0">${esc(c.rule)}</td>
+        <td style="padding:6px 8px; border-bottom:1px solid #F0EBE0; color:var(--terra)">${esc(c.before)}</td>
+        <td style="padding:6px 8px; border-bottom:1px solid #F0EBE0; color:var(--vert)">${esc(c.after)}</td>
+      </tr>`).join('');
+    return `
+      <p class="lead">${esc(rep.lead || '')}</p>
+      <div class="run-meta" style="margin:10px 0">
+        <span class="pill">${m.mots ? m.mots[0] + ' → ' + m.mots[1] + ' mots' : ''}</span>
+        <span class="pill">${m.phrases ? m.phrases[0] + ' → ' + m.phrases[1] + ' phrases' : ''}</span>
+        <span class="pill accent">${m.modifications || 0} modifications</span>
+      </div>
+      <div class="card" style="padding:16px 18px; margin:12px 0; line-height:1.7">${esc((extras.text || '').slice(0, 4000))}</div>
+      <div class="card" style="padding:16px 18px">
+        <table style="width:100%; border-collapse:collapse; font-size:13px">
+          <thead><tr>
+            <th style="text-align:left; padding:6px 8px; border-bottom:1px solid #E3DCCE">Règle</th>
+            <th style="text-align:left; padding:6px 8px; border-bottom:1px solid #E3DCCE">Avant</th>
+            <th style="text-align:left; padding:6px 8px; border-bottom:1px solid #E3DCCE">Après</th>
+          </tr></thead>
+          <tbody>${changes || '<tr><td style="padding:8px">Aucune modification.</td></tr>'}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function renderReportTab() {
+    const host = document.getElementById('tab-body');
+    const run = state.run;
+    const rep = run.report || {};
+    const kind = (rep.extras || {}).kind;
+    if (state.tab === 'sources') host.innerHTML = viewSources(run);
+    else if (state.tab === 'journal') host.innerHTML = viewJournal(run);
+    else if (state.tab === 'poster') host.innerHTML = viewPosterView(run);
+    else if (state.tab === 'grille') host.innerHTML = viewRubric(rep);
+    else if (state.tab === 'donnees') host.innerHTML = viewData(run);
+    else if (state.tab === 'modifs') host.innerHTML = viewDiff(rep);
+    else host.innerHTML = viewReport(rep);
+    host.querySelectorAll('[data-cite]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.tab = 'sources';
+        document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === 'sources')));
+        renderReportTab();
+        const el = document.getElementById('src-' + btn.dataset.cite);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('highlight');
+          setTimeout(() => el.classList.remove('highlight'), 2400);
+        }
+      });
+    });
+  }
+
   function renderTab() {
     const host = document.getElementById('tab-body');
     const run = state.run;
@@ -1125,6 +1372,8 @@
       ['ris', 'Bibliographie RIS', '⤓'],
       ['md', 'Revue — Markdown', '⤓'],
       ['csv', 'Notices (.csv)', '⤓'],
+      ['poster', 'Poster vectoriel (.svg)', '▦'],
+      ['png', 'Poster raster (.png)', '▦'],
     ];
     const allowed = new Set(run.artifacts || ['docx', 'pptx', 'bib', 'md']);
     const filtered = all.filter(([fmt]) => allowed.has(fmt));
@@ -1263,6 +1512,10 @@
     }
     if (state.run.kind === 'document') {
       askDocument(value);
+      return;
+    }
+    if (TEXT_MODES.has(mode) || state.run.kind === 'report' && TEXT_MODES.has(mode)) {
+      startRun({ query: value, mode, sources: ['openalex', 'arxiv', 'pubmed'] });
       return;
     }
     // affiner : nouvelle requête dérivée de la précédente

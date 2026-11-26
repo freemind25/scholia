@@ -17,7 +17,9 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import exports, figure, pdf as pdfmod, search, tools
+from . import (datalab, design as designmod, exports, figure, gap as gapmod, manuscript,
+               pdf as pdfmod, peer, polish as polishmod, poster as postermod, report as reportmod,
+               search, tools)
 from .proposal import build_proposal, proposal_to_docx
 from .review import build_review
 from .store import BASE_DIR, DOCS_DIR, EPHEMERAL, RUNS_DIR
@@ -57,6 +59,48 @@ MODES: dict[str, dict[str, Any]] = {
         "limit": 32,
         "artifacts": ["proposal", "docx", "bib"],
     },
+    "poster": {
+        "label": "Poster académique",
+        "description": "Poster trois colonnes (SVG vectoriel + PNG) ancré sur le corpus",
+        "limit": 30,
+        "artifacts": ["poster", "docx", "bib"],
+    },
+    "peer": {
+        "label": "Évaluation par les pairs",
+        "description": "Grille de lecture en neuf points sur un manuscrit importé ou collé",
+        "limit": 0,
+        "artifacts": ["docx", "md"],
+    },
+    "manuscript": {
+        "label": "Composition de manuscrit",
+        "description": "Assemblage IMRaD sourcé, bibliographie cohérente",
+        "limit": 36,
+        "artifacts": ["docx", "md", "bib"],
+    },
+    "data": {
+        "label": "Analyse de données",
+        "description": "Statistiques descriptives du corpus et graphiques SVG",
+        "limit": 36,
+        "artifacts": ["csv", "docx"],
+    },
+    "gap": {
+        "label": "Lacune de recherche",
+        "description": "Verdict sur la lacune : lacunes déclarées, saturation, fraîcheur",
+        "limit": 36,
+        "artifacts": ["docx", "md", "bib"],
+    },
+    "design": {
+        "label": "Design & plan d'analyse",
+        "description": "Design recommandé, échantillon, plan d'analyse, calendrier",
+        "limit": 36,
+        "artifacts": ["docx", "md", "bib"],
+    },
+    "polish": {
+        "label": "Polissage de manuscrit",
+        "description": "Passe de lisibilité déterministe sur un texte ou un PDF",
+        "limit": 0,
+        "artifacts": ["docx", "md"],
+    },
     "pdf": {
         "label": "Lecture de PDF",
         "description": "Texte intégral d'un PDF : structure, extraits cités par page, questions",
@@ -77,6 +121,7 @@ class RunRequest(BaseModel):
     mode: str = "review"
     sources: list[str] = Field(default_factory=lambda: ["openalex", "arxiv", "pubmed"])
     document_id: str | None = None
+    text: str | None = None
 
 
 class RefineRequest(BaseModel):
@@ -310,6 +355,102 @@ def api_document_delete(doc_id: str) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 # exécution d'un agent "run"
 # --------------------------------------------------------------------------- #
+TEXT_MODES = {"peer", "polish"}
+REPORT_MODES = {"poster", "manuscript", "data", "gap", "design"}
+
+
+def _source_text(text: str | None, document_id: str | None) -> tuple[str, str]:
+    """Texte à analyser pour les modes hors corpus : champ `text` ou PDF importé."""
+    if text and text.strip():
+        return text.strip(), "texte collé"
+    if document_id:
+        doc = load_doc(document_id)
+        body = "\n\n".join(page.get("text", "") for page in doc.get("pages", []))
+        title = (doc.get("meta") or {}).get("title") or doc.get("filename") or "document.pdf"
+        return body, title
+    return "", ""
+
+
+def _poster_report(review: dict[str, Any], query: str) -> dict[str, Any]:
+    """Le poster est une mise en page : on l'enveloppe dans un rapport pour l'UI et les exports."""
+    layout = postermod.build_poster(review, query)
+    st = review["stats"]
+    sections = []
+    for column in layout["columns"]:
+        bullets: list[str] = []
+        evidence: list[dict[str, Any]] = []
+        for block in column["blocks"]:
+            if block["type"] == "p":
+                bullets.append(block["text"])
+            elif block["type"] == "li":
+                bullets.extend(block["items"])
+            else:
+                evidence.extend(block["items"])
+        sections.append({"heading": column["heading"], "bullets": bullets, "evidence": evidence})
+    return {
+        "title": f"Poster académique — {query}",
+        "lead": (f"Mise en page trois colonnes ({layout['subtitle']}). Export vectoriel SVG et raster PNG "
+                 "2400 × 1697 px, prêt pour impression A2 paysage."),
+        "sections": sections,
+        "poster": layout,
+        "extras": {"kind": "poster", "subtitle": layout["subtitle"], "byline": layout["byline"],
+                   "size": layout["size"]},
+        "references": (review.get("sources") or [])[:6],
+    }
+
+
+def _report_steps(steps: list[dict[str, Any]], items: list[tuple[str, str, str]]) -> None:
+    for key, label, detail in items:
+        steps.append({"key": key, "label": label, "detail": detail, "duration_ms": 1, "status": "done"})
+
+
+def _execute_text_report(
+    run_id: str,
+    mode: str,
+    query: str,
+    text: str | None,
+    document_id: str | None,
+    parent_id: str | None,
+) -> dict[str, Any]:
+    config = MODES[mode]
+    t0 = time.perf_counter()
+    body, origin = _source_text(text, document_id)
+    label = body.strip().split("\n")[0]
+    label = label if len(label) <= 88 else label[:85].rsplit(" ", 1)[0] + "…"
+    if not body.strip():
+        raise HTTPException(400, "mode sans corpus : fournir `text` ou `document_id`")
+    steps: list[dict[str, Any]] = []
+    if mode == "peer":
+        payload = peer.simulate(body, query if len(query) > 8 else None)
+        detail = (f"{len(body.split())} mots analysés · "
+                  f"{payload['extras']['counts'].get('ok', 0)} critères présents sur {len(payload['extras']['items'])}")
+        label = "Grille de lecture (9 critères)"
+    else:
+        payload = polishmod.polish(body)
+        detail = f"{payload['extras']['metrics']['modifications']} modifications tracées · {origin}"
+        label = "Passe de lisibilité déterministe"
+    steps.append({"key": "read", "label": label, "detail": detail,
+                  "duration_ms": int((time.perf_counter() - t0) * 1000), "status": "done"})
+    run = {
+        "id": run_id,
+        "kind": "report",
+        "query": label or query,
+        "mode": mode,
+        "mode_label": config["label"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "parent_id": parent_id,
+        "elapsed_ms": sum(x["duration_ms"] for x in steps),
+        "steps": steps,
+        "report": payload,
+        "document": {"filename": origin} if document_id else None,
+        "review": {"stats": {"n_sources": 0, "n_themes": 0, "year_min": None, "year_max": None,
+                             "total_citations": 0, "databases": {}, "n_retrieved": 0, "n_with_abstract": 0}},
+        "artifacts": list(config["artifacts"]),
+    }
+    save_run(run)
+    return run
+
+
 def _execute_run(
     run_id: str,
     query: str,
@@ -317,9 +458,13 @@ def _execute_run(
     sources: tuple[str, ...],
     parent_id: str | None = None,
     document_id: str | None = None,
+    text: str | None = None,
 ) -> dict[str, Any]:
     config = MODES.get(mode, MODES["review"])
     steps: list[dict[str, Any]] = []
+
+    if mode in TEXT_MODES:
+        return _execute_text_report(run_id, mode, query, text, document_id, parent_id)
 
     if mode == "pdf" or document_id:
         return _execute_document_run(run_id, query, document_id, parent_id)
@@ -383,8 +528,26 @@ def _execute_run(
             lambda: len(review["sources"]),
         )
 
+    report = None
+    if mode in REPORT_MODES:
+        builders = {
+            "poster": ("Mise en page du poster", "Colonnes problème / méthode / résultats",
+                       lambda: _poster_report(review, query)),
+            "manuscript": ("Assemblage IMRaD", "Introduction, méthode, résultats, discussion, limites",
+                           lambda: manuscript.compose(review, query)),
+            "data": ("Calculs statistiques", "Années, bases, citations, revues",
+                     lambda: datalab.analyse(review, query)),
+            "gap": ("Évaluation de la lacune", "Lacunes déclarées, saturation, fraîcheur du corpus",
+                    lambda: gapmod.assess(review, query)),
+            "design": ("Plan de recherche", "Design, échantillon, analyses, calendrier",
+                       lambda: designmod.plan(review, query)),
+        }
+        label, detail, fn = builders[mode]
+        report = step("report", label, detail, fn)
+
     run = {
         "id": run_id,
+        "kind": "report" if report else "literature",
         "query": query,
         "mode": mode,
         "mode_label": config["label"],
@@ -395,6 +558,7 @@ def _execute_run(
         "search": {"per_source": corpus["per_source"], "errors": corpus["errors"], "retrieved": len(records)},
         "review": review,
         "proposal": proposal,
+        "report": report,
         "themes": themes,
         "artifacts": [a for a in artifacts if not (a == "proposal" and proposal is None)],
     }
@@ -484,7 +648,8 @@ def create_run(payload: RunRequest) -> dict[str, Any]:
     if payload.mode == "pdf" or payload.document_id:
         return _execute_document_run(run_id, payload.query.strip(), payload.document_id)
     sources = tuple(s for s in payload.sources if s in {"openalex", "arxiv", "pubmed"}) or ("openalex",)
-    return _execute_run(run_id, payload.query.strip(), payload.mode, sources)
+    return _execute_run(run_id, payload.query.strip(), payload.mode, sources,
+                        document_id=payload.document_id, text=payload.text)
 
 
 @app.get("/api/runs")
@@ -501,6 +666,10 @@ def api_run(run_id: str) -> dict[str, Any]:
 def refine(run_id: str, payload: RefineRequest) -> dict[str, Any]:
     parent = load_run(run_id)
     query = payload.instruction.strip()
+    target_mode = payload.mode or parent["mode"]
+    if target_mode in TEXT_MODES:
+        return _execute_text_report(uuid.uuid4().hex[:12], target_mode,
+                                    f"{target_mode} — {parent['query'][:80]}", query, None, run_id)
     if not re.search(r"\b(pour|sur|autour|concernant|with|about)\b", query, re.I):
         query = f"{parent['query']} — {query}"
     return _execute_run(uuid.uuid4().hex[:12], query, payload.mode or parent["mode"],
@@ -565,12 +734,68 @@ def artifact_figure(run_id: str, kind: str = "map") -> Response:
     return Response(svg, media_type="image/svg+xml")
 
 
+@app.get("/api/runs/{run_id}/artifacts/poster.svg")
+def artifact_poster_svg(run_id: str) -> Response:
+    run = load_run(run_id)
+    poster = (run.get("report") or {}).get("poster")
+    if not poster:
+        raise HTTPException(404, "ce run n'a pas de poster")
+    return Response(postermod.to_svg(poster), media_type="image/svg+xml")
+
+
+@app.get("/api/runs/{run_id}/artifacts/poster.png")
+def artifact_poster_png(run_id: str) -> Response:
+    run = load_run(run_id)
+    poster = (run.get("report") or {}).get("poster")
+    if not poster:
+        raise HTTPException(404, "ce run n'a pas de poster")
+    return Response(postermod.to_png(poster), media_type="image/png")
+
+
+@app.get("/api/runs/{run_id}/artifacts/chart/{which}.svg")
+def artifact_chart(run_id: str, which: str) -> Response:
+    run = load_run(run_id)
+    builders = {"years": datalab.year_chart, "databases": datalab.database_chart,
+                "citations": datalab.citations_chart}
+    if which not in builders:
+        raise HTTPException(404, "graphique inconnu")
+    return Response(builders[which](run["review"]), media_type="image/svg+xml")
+
+
 @app.get("/api/runs/{run_id}/export/{fmt}")
 def export_run(run_id: str, fmt: str) -> Response:
     run = load_run(run_id)
     fmt = fmt.lower()
-    if fmt not in MEDIA and fmt not in {"proposal", "docx_doc", "md_doc"}:
+    if fmt not in MEDIA and fmt not in {"proposal", "docx_doc", "md_doc", "poster", "png"}:
         raise HTTPException(400, "format non supporté")
+
+    if run.get("kind") == "report":
+        rep = run.get("report") or {}
+        meta = {"mode_label": run.get("mode_label")}
+        stem = _slug(run.get("query") or "scholia")
+        if fmt in {"md", "md_doc"}:
+            blob = reportmod.report_to_markdown(rep, meta).encode("utf-8")
+            ext, media = "md", MEDIA["md"]
+        elif fmt in {"docx", "docx_doc"}:
+            blob = reportmod.report_to_docx(rep, meta)
+            ext, media = "docx", MEDIA["docx"]
+        elif fmt == "bib":
+            blob = exports.sources_to_bibtex((rep.get("references") or run["review"]["sources"])).encode("utf-8")
+            ext, media = "bib", MEDIA["bib"]
+        elif fmt == "csv":
+            blob = datalab.sources_csv(run["review"])
+            ext, media = "csv", MEDIA["csv"]
+        elif fmt == "poster":
+            blob = postermod.to_svg(rep["poster"]).encode("utf-8")
+            ext, media = "svg", MEDIA["svg"]
+        elif fmt == "png":
+            blob = postermod.to_png(rep["poster"])
+            ext, media = "png", "image/png"
+        else:
+            raise HTTPException(400, f"format indisponible pour ce mode : {fmt}")
+        filename = f"scholia-{run['mode']}-{stem}.{ext}"
+        return Response(blob, media_type=media,
+                        headers={"Content-Disposition": f'attachment; filename="{filename}"'})
     if run.get("kind") == "document" and fmt in {"docx", "docx_doc", "md", "md_doc"}:
         doc = load_doc(run["document"]["id"])
         if fmt.startswith("md"):
