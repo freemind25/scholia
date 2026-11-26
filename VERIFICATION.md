@@ -167,3 +167,26 @@ d'une liste d'extraits, et les modes poster / lacune / design / données réutil
 Tests : `tests/test_synth.py` (5 tests) vérifie que chaque section est écrite, que la rédaction
 domine les extraits, que **toutes** les citations `[n]` du texte existent dans le corpus, et que
 les exports `.md`/`.docx`/`.pptx` transportent la rédaction. Total : **30 tests**.
+
+### Audit des modes en production — 26/11/2026
+
+Requête de test : « la data urbaine face à l'émergence de l'intelligence artificielle ».
+`redigé` = mots de texte continu écrit par Scholia ; `verbatim` = mots d'extraits d'abstracts fournis en preuve.
+
+| Mode | HTTP | Type | Rédigé | Verbatim | Part rédigée | Exports |
+|---|---|---|---|---|---|---|
+| lite | 200 | literature | 1281 | 794 | 62% | 3 |
+| review | 200 | literature | 1613 | 819 | 66% | 7 |
+| slides | 200 | literature | 1582 | 860 | 65% | 5 |
+| figure | 200 | literature | 1520 | 843 | 64% | 5 |
+| grant | 200 | literature | 1598 | 836 | 66% | 4 |
+| poster | 200 | report | 289 | 1329 | 18% | 4 |
+| manuscript | 200 | report | 3762 | 1887 | 67% | 3 |
+| data | 200 | report | 305 | 829 | 27% | 3 |
+| gap | 200 | report | 277 | 861 | 24% | 3 |
+| design | 200 | report | 402 | 1199 | 25% | 3 |
+
+Pairs et polissage : HTTP 200 sur un corpus de 20 244 caractères fourni en entrée.
+Navigateur (production) : revue = 17 paragraphes rédigés + 27 preuves, 9 sections, 0 erreur console ;
+export `.docx` 47 231 o (signature ZIP) ; manuscrit rendu en prose continue ; poster 2400 × 1697
+non régressé ; empreinte page = `/api/version` (`117338e883`), aucun bandeau parasite.
