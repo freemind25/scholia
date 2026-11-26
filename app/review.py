@@ -271,6 +271,8 @@ def _label_cluster(
     def ranked(pool: list[tuple[str, int]], min_share: float) -> list[str]:
         scored: list[tuple[float, str]] = []
         for phrase, freq in pool:
+            if phrase.startswith("-") or phrase.endswith("-") or phrase.count("-") > 1:
+                continue  # fragment de mot composé (« non-rapid » / « time-series »)
             inside = sum(1 for i in members if _contains(texts[i], phrase))
             if inside < max(2, len(members) * min_share):
                 continue
