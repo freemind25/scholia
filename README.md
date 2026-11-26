@@ -184,6 +184,13 @@ leur comptage, et la structure reste heuristique — les intitulés sont vérifi
 
 ---
 
+## 7 bis. Audit de couverture
+
+`VERIFICATION.md` confronte chaque fonctionnalité de l'application d'origine à son équivalent
+Scholia, avec les mesures relevées en production (modes, artefacts, liens de citation) et la liste
+des manques assumés. Audit reproductible : `python verif_integration.py`, puis
+`python -m pytest tests -q` (15 tests).
+
 ## 8. Déploiement
 
 ### Docker
