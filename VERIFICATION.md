@@ -130,3 +130,15 @@ empreinte en `no-store` ; `static/js/version-check.js` la compare toutes les 90 
 de focus sur l'onglet) et affiche un bandeau « Une nouvelle version de Scholia est disponible »
 avec un bouton *Recharger*. Un onglet resté ouvert après un déploiement ne peut donc plus
 exécuter indéfiniment l'ancien JavaScript — c'est ce qui masquait l'onglet Poster.
+
+### Contrôle en production (26/11/2026, https://scholia-2026.vercel.app)
+
+| Parcours | Résultat |
+|---|---|
+| Landing → puce « Poster académique » → lancer | onglet actif **Poster**, PNG **2400 × 1697**, 30 sources |
+| `/app?q=…&mode=poster` (lien direct) | onglet **Poster**, PNG 2400 × 1697 |
+| Dock en mode Poster sur un run existant | nouveau run, titre **non dupliqué**, onglet Poster |
+| Téléchargement du PNG | `scholia-poster.png`, 105 057 o, signature PNG valide |
+| Mode texte (`lite`) | onglet **Revue** (pas de régression) |
+| `/api/version` page ↔ serveur | `31e79a33bb` = `/api/version`, bandeau absent |
+| Erreurs console | 0 |
