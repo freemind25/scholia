@@ -122,3 +122,21 @@ def test_document_analyse_stateless():
     r = client.post("/api/documents/analyse", json={"document": doc})
     assert r.status_code == 200
     assert r.json()["stats"]["pages"] >= 1
+
+
+def test_render_poster_png_stateless():
+    from app import poster
+    from tests.test_modes import _review
+    layout = poster.build_poster(_review(), "sleep spindles")
+    r = client.post("/api/render/poster.png", json={"poster": layout})
+    assert r.status_code == 200, r.text
+    assert r.content[:8] == b"\x89PNG\r\n\x1a\n"
+    assert r.headers["content-type"] == "image/png"
+
+
+def test_render_chart_svg_stateless():
+    from tests.test_modes import _review
+    r = client.post("/api/render/chart.svg", json={"review": _review(), "which": "years"})
+    assert r.status_code == 200, r.text
+    assert r.text.startswith("<svg")
+    assert client.post("/api/render/chart.svg", json={"review": _review(), "which": "nope"}).status_code == 404

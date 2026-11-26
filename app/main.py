@@ -394,9 +394,20 @@ def _poster_report(review: dict[str, Any], query: str) -> dict[str, Any]:
         "sections": sections,
         "poster": layout,
         "extras": {"kind": "poster", "subtitle": layout["subtitle"], "byline": layout["byline"],
-                   "size": layout["size"]},
+                   "size": layout["size"], "svg": postermod.to_svg(layout)},
         "references": (review.get("sources") or [])[:6],
     }
+
+
+def _data_report(review: dict[str, Any], query: str) -> dict[str, Any]:
+    """Les trois graphiques voyagent dans le run : aucune dépendance au stockage serveur."""
+    rep = datalab.analyse(review, query)
+    charts = rep["extras"].get("charts") or []
+    builders = {"years": datalab.year_chart, "databases": datalab.database_chart,
+                "citations": datalab.citations_chart}
+    for chart in charts:
+        chart["svg"] = builders[chart["route"]](review)
+    return rep
 
 
 def _report_steps(steps: list[dict[str, Any]], items: list[tuple[str, str, str]]) -> None:
@@ -536,7 +547,7 @@ def _execute_run(
             "manuscript": ("Assemblage IMRaD", "Introduction, méthode, résultats, discussion, limites",
                            lambda: manuscript.compose(review, query)),
             "data": ("Calculs statistiques", "Années, bases, citations, revues",
-                     lambda: datalab.analyse(review, query)),
+                     lambda: _data_report(review, query)),
             "gap": ("Évaluation de la lacune", "Lacunes déclarées, saturation, fraîcheur du corpus",
                     lambda: gapmod.assess(review, query)),
             "design": ("Plan de recherche", "Design, échantillon, analyses, calendrier",
@@ -760,6 +771,30 @@ def artifact_chart(run_id: str, which: str) -> Response:
     if which not in builders:
         raise HTTPException(404, "graphique inconnu")
     return Response(builders[which](run["review"]), media_type="image/svg+xml")
+
+
+class PosterRender(BaseModel):
+    poster: dict[str, Any]
+
+
+class ChartRender(BaseModel):
+    review: dict[str, Any]
+    which: str = "years"
+
+
+@app.post("/api/render/poster.png")
+def render_poster_png(payload: PosterRender) -> Response:
+    """Rend le PNG à partir du poster transmis : fonctionne sans stockage serveur."""
+    return Response(postermod.to_png(payload.poster), media_type="image/png")
+
+
+@app.post("/api/render/chart.svg")
+def render_chart_svg(payload: ChartRender) -> Response:
+    builders = {"years": datalab.year_chart, "databases": datalab.database_chart,
+                "citations": datalab.citations_chart}
+    if payload.which not in builders:
+        raise HTTPException(404, "graphique inconnu")
+    return Response(builders[payload.which](payload.review), media_type="image/svg+xml")
 
 
 @app.get("/api/runs/{run_id}/export/{fmt}")

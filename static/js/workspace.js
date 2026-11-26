@@ -841,6 +841,41 @@
   /* ------------------------------------------------------------------ */
   /* modes « rapport » (poster, pairs, manuscrit, données, lacune…)      */
   /* ------------------------------------------------------------------ */
+  function svgDataUri(svg) {
+    try {
+      return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  async function downloadPoster(run, fmt) {
+    const poster = (run.report || {}).poster;
+    if (!poster) return;
+    if (fmt === 'svg') {
+      const inline = ((run.report.extras || {}).svg) || '';
+      if (inline) { downloadBlob(new Blob([inline], { type: 'image/svg+xml' }), 'scholia-poster.svg'); return; }
+    }
+    try {
+      const res = await fetch('/api/render/poster.png', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ poster }),
+      });
+      if (!res.ok) throw new Error('rendu indisponible');
+      downloadBlob(await res.blob(), 'scholia-poster.png');
+    } catch (err) {
+      toast('Export impossible : ' + err.message);
+    }
+  }
+
   const REPORT_EXTRA_TAB = {
     poster: ['poster', 'Poster'],
     rubric: ['grille', 'Grille'],
@@ -958,17 +993,25 @@
 
   function viewPosterView(run) {
     const rep = run.report || {};
+    const inline = (rep.extras || {}).svg;
+    const src = inline ? svgDataUri(inline) : `/api/runs/${run.id}/artifacts/poster.png`;
     return `
       <p class="lead">Poster rendu depuis ${esc(((rep.extras || {}).subtitle) || 'le corpus')} — ${rep.references ? rep.references.length : 0} références en pied de page.</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 16px">
-        <a class="btn btn-primary btn-sm" href="/api/runs/${run.id}/artifacts/poster.png" download>Télécharger le PNG (2400 × 1697)</a>
-        <a class="btn btn-ghost btn-sm" href="/api/runs/${run.id}/artifacts/poster.svg" download>Version vectorielle (SVG)</a>
-        <a class="btn btn-quiet btn-sm" href="/api/runs/${run.id}/artifacts/poster.png" target="_blank" rel="noopener">Ouvrir en grand</a>
+        <button class="btn btn-primary btn-sm" id="dl-poster-png">Télécharger le PNG (2400 × 1697)</button>
+        <button class="btn btn-ghost btn-sm" id="dl-poster-svg">Version vectorielle (SVG)</button>
       </div>
       <div class="card" style="padding:10px; background:#fff">
-        <img src="/api/runs/${run.id}/artifacts/poster.png" alt="Poster académique"
+        <img src="${src}" alt="Poster académique"
              style="width:100%; height:auto; display:block; border:1px solid #E3DCCE; border-radius:4px" />
       </div>`;
+  }
+
+  function bindPosterButtons() {
+    const png = document.getElementById('dl-poster-png');
+    const svg = document.getElementById('dl-poster-svg');
+    if (png) png.addEventListener('click', () => downloadPoster(state.run, 'png'));
+    if (svg) svg.addEventListener('click', () => downloadPoster(state.run, 'svg'));
   }
 
   function viewRubric(rep) {
@@ -1012,10 +1055,13 @@
   function viewData(run) {
     const rep = run.report || {};
     const extras = rep.extras || {};
-    const charts = (extras.charts || []).map((c) => `
+    const charts = (extras.charts || []).map((c) => {
+      const src = c.svg ? svgDataUri(c.svg) : `/api/runs/${run.id}/artifacts/chart/${c.route}.svg`;
+      return `
       <div class="card" style="padding:12px; margin:14px 0; background:#fff">
-        <img src="/api/runs/${run.id}/artifacts/chart/${c.route}.svg" alt="${esc(c.heading)}" style="width:100%; height:auto" />
-      </div>`).join('');
+        <img src="${src}" alt="${esc(c.heading)}" style="width:100%; height:auto" />
+      </div>`;
+    }).join('');
     return `<p class="lead">${esc(rep.lead || '')}</p>${charts}${reportTables(extras)}
       <a class="btn btn-ghost btn-sm" href="/api/runs/${run.id}/export/csv">Notices (.csv)</a>`;
   }
@@ -1061,6 +1107,7 @@
     else if (state.tab === 'donnees') host.innerHTML = viewData(run);
     else if (state.tab === 'modifs') host.innerHTML = viewDiff(rep);
     else host.innerHTML = viewReport(rep);
+    if (state.tab === 'poster') bindPosterButtons();
     host.querySelectorAll('[data-cite]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.tab = 'sources';
