@@ -142,3 +142,28 @@ exécuter indéfiniment l'ancien JavaScript — c'est ce qui masquait l'onglet P
 | Mode texte (`lite`) | onglet **Revue** (pas de régression) |
 | `/api/version` page ↔ serveur | `31e79a33bb` = `/api/version`, bandeau absent |
 | Erreurs console | 0 |
+
+## Rédaction de la revue (26/11/2026)
+
+Constat utilisateur : « la revue de littérature ne génère que des extraits et n'écrit pas ».
+Mesure avant correction, sur la requête de test : **113 mots rédigés pour 819 mots verbatim (12 %)**.
+
+Correction : nouveau module `app/synth.py`, branché dans `build_review`. Chaque section reçoit
+`paragraphs` (texte continu) ; les `evidence` deviennent un bloc « Preuves verbatim ». Contenu écrit :
+
+| Élément | Source du contenu |
+|---|---|
+| Cadrage (2 §) | volumes récupérés/exploitables, fenêtre, citations cumulées, densité des axes |
+| Axes (2 § chacun) | effectifs, période, citations moyennes, intégration de 2 à 4 énoncés rapportés, convergence lexicale, déplacement chronologique, protocoles recensés |
+| Méthodes (2 §) | répartition calculée des protocoles (enquête, cas, expérimentation, modélisation, documentaire, statistique, apprentissage) |
+| Résultats (2 §) | part de résumés avec résultat chiffré, énoncés chiffrés rapportés, réserve sur l'agrégation |
+| Lacunes (2 §) | comptage des marqueurs de limite, énoncés rapportés |
+| Synthèse (3 §) | ce qui est établi / discuté / laissé ouvert, question ouverte adossée aux lacunes déclarées |
+
+Mesure après correction (même requête) : **1 613 mots rédigés pour 819 verbatim (66 %)**.
+Le manuscrit reprend cette rédaction (67 %), les diapositives affichent le texte rédigé au lieu
+d'une liste d'extraits, et les modes poster / lacune / design / données réutilisent les paragraphes.
+
+Tests : `tests/test_synth.py` (5 tests) vérifie que chaque section est écrite, que la rédaction
+domine les extraits, que **toutes** les citations `[n]` du texte existent dans le corpus, et que
+les exports `.md`/`.docx`/`.pptx` transportent la rédaction. Total : **30 tests**.

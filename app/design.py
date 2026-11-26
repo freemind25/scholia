@@ -10,6 +10,8 @@ import re
 from collections import Counter
 from typing import Any
 
+from . import synth
+
 DESIGNS = [
     ("Essai contrôlé randomisé", [r"\brandomi[sz]", r"\bessai (contrôlé|randomisé)", r"\bRCT\b", r"\bplacebo\b", r"\bdouble[- ]blind\b", r"\baveugle\b"]),
     ("Cohorte / suivi longitudinal", [r"\bcohort\b", r"\blongitudinal", r"\bfollow[- ]up\b", r"\bprospective\b", r"\bsuivi\b"]),
@@ -108,6 +110,7 @@ def plan(review: dict[str, Any], query: str) -> dict[str, Any]:
                     "Les alternatives présentes dans la littérature : "
                     + (", ".join(f"{n} ({c})" for n, c in designs[1:]) or "aucune autre identifiable")
                     + ".",
+                ] + synth.paras(review, "methods", 1)[:1] + [
                 ],
                 "evidence": (methods_sec.get("evidence") or [])[:2],
             },
@@ -121,6 +124,7 @@ def plan(review: dict[str, Any], query: str) -> dict[str, Any]:
             },
             {
                 "heading": "Plan d'analyse",
+                "paragraphs": synth.paras(review, "results", 1),
                 "bullets": ([f"{n} — {c} marqueurs dans le corpus" for n, c in tests]
                             or ["Aucun test statistique nommé dans les abstracts : à définir explicitement."])
                 + [

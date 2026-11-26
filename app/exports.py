@@ -111,11 +111,28 @@ def review_to_docx(review: dict[str, Any]) -> bytes:
     # sections
     for sec in review["sections"]:
         heading(sec["heading"], 14 if sec["kind"] == "theme" else 15)
-        lead = doc.add_paragraph()
-        lead.paragraph_format.space_after = Pt(6)
-        lr = lead.add_run(sec["lead"])
-        lr.font.size = Pt(10.5)
-        lr.font.color.rgb = RGBColor.from_string(GREY)
+        if not sec.get("paragraphs"):
+            lead = doc.add_paragraph()
+            lead.paragraph_format.space_after = Pt(6)
+            lr = lead.add_run(sec["lead"])
+            lr.font.size = Pt(10.5)
+            lr.font.color.rgb = RGBColor.from_string(GREY)
+        # rédaction : texte continu argumenté
+        for para in sec.get("paragraphs", []):
+            body = doc.add_paragraph()
+            body.paragraph_format.space_after = Pt(8)
+            body.paragraph_format.line_spacing = 1.3
+            run = body.add_run(para)
+            run.font.size = Pt(11)
+            run.font.color.rgb = RGBColor.from_string(INK)
+        if sec.get("paragraphs") and sec["evidence"]:
+            lbl = doc.add_paragraph()
+            lbl.paragraph_format.space_before = Pt(4)
+            lbl.paragraph_format.space_after = Pt(3)
+            lw = lbl.add_run("PREUVES VERBATIM")
+            lw.font.size = Pt(8)
+            lw.font.bold = True
+            lw.font.color.rgb = RGBColor.from_string(GREY)
         for ev in sec["evidence"]:
             p = doc.add_paragraph(style="List Bullet")
             p.paragraph_format.space_after = Pt(6)
@@ -340,12 +357,13 @@ def review_to_pptx(review: dict[str, Any], run_meta: dict[str, Any] | None = Non
     _set_bg(s, PAPER)
     _tb(s, 0.75, 0.55, 11, 0.55, "Plan de la revue", size=28, bold=True)
     y = 1.55
+    plan_gap = min(0.78, (6.7 - 1.55) / max(1, len(review["sections"])))
     for i, sec in enumerate(review["sections"], 1):
         _tb(s, 0.75, y, 0.7, 0.45, f"{i:02d}", size=16, color=ACCENT2, bold=True, font="Arial")
         _tb(s, 1.5, y, 10.6, 0.45, sec["heading"], size=17, color=INK)
         n_ev = len(sec["evidence"])
         _tb(s, 11.6, y + 0.06, 1.1, 0.35, f"{n_ev} preuve(s)", size=9.5, color=GREY, font="Arial", align=PP_ALIGN.RIGHT)
-        y += 0.78
+        y += plan_gap
     _notes(s, "Annoncer le plan : un axe par section thématique, puis méthodes, résultats, lacunes.")
 
     # --- 4..n. sections
@@ -354,15 +372,29 @@ def review_to_pptx(review: dict[str, Any], run_meta: dict[str, Any] | None = Non
         _set_bg(s, PAPER)
         _rect(s, 0, 0, 0.22, 7.5, ACCENT if sec["kind"] != "gaps" else ACCENT2, radius=False)
         _tb(s, 0.75, 0.5, 11.5, 0.9, sec["heading"], size=27, bold=True)
-        _tb(s, 0.75, 1.3, 11.4, 0.75, sec["lead"], size=11, color=GREY, italic=True, font="Arial")
-        y = 2.2
-        for ev in sec["evidence"][:4]:
-            _rect(s, 0.78, y, 0.055, 0.9, ACCENT2 if sec["kind"] == "gaps" else ACCENT, radius=False)
-            _tb(s, 1.05, y, 10.6, 0.95, _short(ev["text"], 240), size=13, color=INK, italic=True, spacing=1.12)
-            _tb(s, 11.8, y + 0.62, 1.0, 0.3, ", ".join(f"[{c}]" for c in ev["cites"]), size=10, color=ACCENT, bold=True, font="Arial", align=PP_ALIGN.RIGHT)
-            y += 1.18
+        if not sec.get("paragraphs"):
+            _tb(s, 0.75, 1.3, 11.4, 0.75, sec["lead"], size=11, color=GREY, italic=True, font="Arial")
+        paragraphs = sec.get("paragraphs") or []
+        if paragraphs:
+            # le corps de la slide est le texte rédigé, pas une liste d'extraits
+            shown = paragraphs[0] if len(paragraphs[0]) > 380 else " ".join(paragraphs)[:620]
+            _rect(s, 0.78, 2.15, 0.055, 3.9, ACCENT2 if sec["kind"] == "gaps" else ACCENT, radius=False)
+            _tb(s, 1.05, 2.12, 10.7, 4.0, _short(shown, 620), size=14, color=INK, spacing=1.28)
+            first_pages = [c for ev in sec["evidence"] for c in ev["cites"]][:6]
+            if first_pages:
+                _tb(s, 1.05, 6.35, 10.7, 0.35,
+                    "Sources citées : " + ", ".join(f"[{c}]" for c in first_pages),
+                    size=10, color=ACCENT, bold=True, font="Arial")
+            y = 2.2
+        else:
+            y = 2.2
+            for ev in sec["evidence"][:4]:
+                _rect(s, 0.78, y, 0.055, 0.9, ACCENT2 if sec["kind"] == "gaps" else ACCENT, radius=False)
+                _tb(s, 1.05, y, 10.6, 0.95, _short(ev["text"], 240), size=13, color=INK, italic=True, spacing=1.12)
+                _tb(s, 11.8, y + 0.62, 1.0, 0.3, ", ".join(f"[{c}]" for c in ev["cites"]), size=10, color=ACCENT, bold=True, font="Arial", align=PP_ALIGN.RIGHT)
+                y += 1.18
         note_lines = [f"Extraits verbatim — sources : " + ", ".join(f"[{c}]" for c in ev["cites"]) + f"\n{ev['text']}" for ev in sec["evidence"]]
-        _notes(s, sec["heading"] + "\n" + sec["lead"] + "\n\n" + "\n\n".join(note_lines))
+        _notes(s, sec["heading"] + "\n" + sec["lead"] + "\n\n" + "\n\n".join(paragraphs + ["— Extrais vérifiables —"] + note_lines))
 
     # --- tableau des thèmes
     s = prs.slides.add_slide(blank)
@@ -494,11 +526,18 @@ def review_to_markdown(review: dict[str, Any]) -> str:
         f"*Généré le {_today()} · {st['n_sources']} sources · {st['year_min']}–{st['year_max']} · "
         f"{st['n_themes']} axes · bases : {', '.join(st['databases'])}*",
         "",
-        "> Synthèse extractive : chaque énoncé est un extrait verbatim d'un abstract indexé.",
+        "> Revue rédigée : les paragraphes sont écrits par Scholia à partir du corpus ; chaque énoncé "
+        "propositionnel porte le numéro de sa notice et les extraits verbatim sont fournis sous chaque section.",
         "",
     ]
     for sec in review["sections"]:
-        lines += [f"## {sec['heading']}", "", f"*{sec['lead']}*", ""]
+        lines += [f"## {sec['heading']}", ""]
+        if not sec.get("paragraphs"):
+            lines += [f"*{sec['lead']}*", ""]
+        for para in sec.get("paragraphs", []):
+            lines += [para, ""]
+        if sec.get("paragraphs") and sec["evidence"]:
+            lines += ["**Preuves verbatim**", ""]
         for ev in sec["evidence"]:
             cites = ", ".join(f"[{c}]" for c in ev["cites"])
             lines.append(f"- « {ev['text']} » {cites}")
@@ -627,7 +666,9 @@ def document_review_to_markdown(review: dict[str, Any], meta: dict[str, Any]) ->
         lines.append(f"> {note}")
     lines.append("")
     for sec in review["sections"]:
-        lines += [f"## {sec['heading']}", "", f"*{sec['lead']}*", ""]
+        lines += [f"## {sec['heading']}", ""]
+        if not sec.get("paragraphs"):
+            lines += [f"*{sec['lead']}*", ""]
         for ev in sec["evidence"]:
             pages = ", ".join(f"p. {x}" for x in ev.get("pages", []))
             lines.append(f"- « {ev['text']} » — {pages}")

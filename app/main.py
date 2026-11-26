@@ -23,6 +23,7 @@ from . import (datalab, design as designmod, exports, figure, gap as gapmod, man
                search, tools)
 from .proposal import build_proposal, proposal_to_docx
 from .review import build_review
+from . import synth
 from .store import BASE_DIR, DOCS_DIR, EPHEMERAL, RUNS_DIR
 
 STATIC = BASE_DIR / "static"
@@ -437,6 +438,10 @@ def _poster_report(review: dict[str, Any], query: str) -> dict[str, Any]:
 def _data_report(review: dict[str, Any], query: str) -> dict[str, Any]:
     """Les trois graphiques voyagent dans le run : aucune dépendance au stockage serveur."""
     rep = datalab.analyse(review, query)
+    # la lecture des chiffres reprend la rédaction de la revue (résultats + clôture)
+    for sec in rep.get("sections", []):
+        if sec.get("heading") == "Lecture des chiffres" and not sec.get("paragraphs"):
+            sec["paragraphs"] = synth.paras(review, "results", 1) + synth.paras(review, "synthesis", 1)
     charts = rep["extras"].get("charts") or []
     builders = {"years": datalab.year_chart, "databases": datalab.database_chart,
                 "citations": datalab.citations_chart}

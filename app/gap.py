@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from . import synth
+
 GAP_MARKERS = re.compile(
     r"(remains? (unclear|unknown|poorly understood)|has not been (studied|examined|established)|"
     r"no stud(y|ies) (has|have)|little is known|further (research|work|studies) (is|are) (needed|required)|"
@@ -95,7 +97,9 @@ def assess(review: dict[str, Any], query: str) -> dict[str, Any]:
         "lead": statement,
         "sections": [
             {"heading": "Verdict", "paragraphs": [verdict, statement]},
-            {"heading": "Ce que les auteurs déclarent", "evidence": gaps or
+            {"heading": "Ce que les auteurs déclarent",
+             "paragraphs": synth.paras(review, "gaps", 1),
+             "evidence": gaps or
              [{"text": "Aucune phrase de lacune détectée dans les abstracts lus.", "cites": []}]},
             {"heading": "Études à mener en priorité", "bullets": next_studies},
         ],

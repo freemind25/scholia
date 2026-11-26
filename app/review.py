@@ -15,6 +15,8 @@ import statistics
 from collections import Counter
 from typing import Any, Iterable
 
+from . import synth
+
 STOP = set(
     """
 a an the and or of to in for on with by from as at is are was were be been being this that these those
@@ -488,7 +490,7 @@ def build_review(query: str, records: list[dict[str, Any]]) -> dict[str, Any]:
     axes_txt = f"{len(theme_meta)} axe" if len(theme_meta) == 1 else f"{len(theme_meta)} axes"
     intro_lead = (
         f"Le corpus retenu compte {len(usable)} travaux couvrant {span}, structuré en {axes_txt} de littérature. "
-        f"Les extraits ci-dessous sont verbatim ; chaque énoncé porte la référence de sa source."
+        f"Le texte ci-dessous est rédigé ; les extraits verbatim qui l'appuient sont fournis à la suite."
     )
     sections.append(
         {
@@ -560,7 +562,7 @@ def build_review(query: str, records: list[dict[str, Any]]) -> dict[str, Any]:
     year_hist: Counter[int] = Counter(y for y in years)
     top_sources = sorted(usable, key=lambda r: r["score"], reverse=True)[:10]
 
-    return {
+    review = {
         "kind": "literature_review",
         "title": f"Revue de littérature — {query}",
         "query": query,
@@ -586,3 +588,5 @@ def build_review(query: str, records: list[dict[str, Any]]) -> dict[str, Any]:
             "À relire avant usage : vérifier les citations clés, les méthodes et les affirmations statistiques.",
         ],
     }
+    # 5. rédaction : texte continu argumenté au-dessus des preuves ----------- #
+    return synth.write(review, query)

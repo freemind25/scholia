@@ -17,7 +17,7 @@ figures SVG, diapositives PowerPoint et trames de financement — le tout export
 |---|---|---|
 | Lecture de PDF | Texte intégral d'un article : structure détectée, extraits verbatim cités **par page**, questions/réponses sur le document, export .docx/.md | PyMuPDF + TF-IDF |
 | Recherche fédérée | Corpus normalisé, déduplicaté et classé (OpenAlex + arXiv + PubMed) | API publiques, httpx |
-| Revue de littérature | Sections sourcées (cadrage, axes, méthodes, résultats, lacunes) où **chaque phrase est un extrait verbatim** d'un abstract, annoté `[n]` | k-means TF-IDF + sélection extractive |
+| Revue de littérature | **Texte rédigé** (cadrage chiffré, axes argumentés, protocoles comparés, résultats, lacunes, clôture analytique) : chaque énoncé propositionnel porte `[n]`, les extraits verbatim restent fournis en preuve sous chaque section | k-means TF-IDF + rédaction par gabarits calculés (`app/synth.py`) |
 | Axes thématiques | 2 à 4 axes nommés automatiquement, renommables par le chercheur | TF-IDF, cosinus |
 | Figure scientifique | Carte thématique (un point = un article, taille = citations) + chronologie, en SVG | génération SVG maison |
 | Diapositives | `.pptx` 16:9 éditable, notes d'orateur, graphique natif, tableau des axes | python-pptx |
@@ -26,8 +26,12 @@ figures SVG, diapositives PowerPoint et trames de financement — le tout export
 | Bibliographie | `.bib`, `.ris`, `.csv`, Markdown | export direct |
 | Outils libres | Résumé extractif, humaniseur à règles, détecteur heuristique, plan automatique, générateur de citation | règles + statistiques, sans LLM |
 
-**Aucun LLM externe n'est appelé.** C'est un choix assumé : la synthèse est *extractive*,
-donc vérifiable. On peut brancher un LLM plus tard (voir §7) sans changer l'architecture.
+**Aucun LLM externe n'est appelé.** C'est un choix assumé : tout ce qui est affirmé est soit
+calculé sur le corpus, soit rapporté d'un abstract et numéroté. La revue est *rédigée*
+(`app/synth.py`) : phrases de cadrage calculées, énoncés intégrés sous forme rapportée
+(« Hoummady (2015) montre que… [1] »), comparaisons lexicales entre travaux, clôture
+analytique. Le contenu propositionnel reste celui des sources — aucune paraphrase libre.
+On peut brancher un LLM plus tard (voir §7) sans changer l'architecture.
 
 ---
 
@@ -172,8 +176,10 @@ Aucun appel à un modèle de langage : tout est calculé par règles et statisti
 
 ## 6. Limites connues (à lire avant de s'en servir)
 
-1. **La revue est extractive, pas générative.** C'est un dossier de preuves structuré et cité,
-   pas une prose originale. C'est vérifiable — et volontairement conservateur.
+1. **La revue est rédigée mais pas générative.** Le texte est écrit par règles (cadrage,
+   intégration, comparaison), jamais inventé : les propositions rapportées restent celles des
+   abstracts et les extraits verbatim sont fournis. La prose est donc régulière, parfois répétitive
+   à la troisième section d'un même axe — c'est le prix de la vérifiabilité sans LLM.
 2. **Les libellés d'axes sont lexicaux** (« Slow Wave », « Freshwater Systems ») : ils sont
    renommables dans l'onglet *Axes* (persisté côté serveur).
 3. **Pas de lecture du PDF intégral** : seuls les abstracts indexés sont analysés. Un PDF
@@ -204,7 +210,7 @@ Aucun appel à un modèle de langage : tout est calculé par règles et statisti
 `VERIFICATION.md` confronte chaque fonctionnalité de l'application d'origine à son équivalent
 Scholia, avec les mesures relevées en production (13 modes, artefacts, liens de citation) et la liste
 des limites assumées. Audit reproductible : `python verif_integration.py`, puis
-`python -m pytest tests -q` (25 tests).
+`python -m pytest tests -q` (30 tests).
 
 ## 8. Déploiement
 

@@ -46,14 +46,27 @@ def build_poster(review: dict[str, Any], query: str) -> dict[str, Any]:
         sec = next((s for s in review["sections"] if s.get("kind") == kind), {})
         return (sec.get("evidence") or [])[:n]
 
+    def prose(kind: str, limit: int) -> str:
+        """Reprend la rédaction de la revue, coupée sur une phrase complète."""
+        sec = next((s for s in review["sections"] if s.get("kind") == kind), {})
+        text = " ".join(sec.get("paragraphs") or []).strip()
+        if not text:
+            return ""
+        if len(text) <= limit:
+            return text
+        cut = text[:limit]
+        end = max(cut.rfind(". "), cut.rfind(" ["))
+        return (cut[: end + 1] if end > 60 else cut.rsplit(" ", 1)[0] + "…").strip()
+
     columns: list[dict[str, Any]] = []
 
     columns.append({
         "heading": "Problème et contribution",
         "blocks": [
-            {"type": "p", "text": f"Cette synthèse cartographie « {query} » à partir de "
-                                  f"{st['n_sources']} publications indexées ({st['year_min']}–{st['year_max']}). "
-                                  f"Elle identifie {st['n_themes']} axes de littérature et signale les lacunes déclarées."},
+            {"type": "p", "text": prose("intro", 420) or
+                f"Cette synthèse cartographie « {query} » à partir de "
+                f"{st['n_sources']} publications indexées ({st['year_min']}–{st['year_max']}). "
+                f"Elle identifie {st['n_themes']} axes de littérature et signale les lacunes déclarées."},
             {"type": "li", "items": [
                 f"{st['n_sources']} sources lues, {st['total_citations']} citations cumulées",
                 "Bases interrogées : OpenAlex, arXiv, PubMed",
@@ -66,9 +79,10 @@ def build_poster(review: dict[str, Any], query: str) -> dict[str, Any]:
     columns.append({
         "heading": "Méthode",
         "blocks": [
-            {"type": "p", "text": "Recherche fédérée, lecture des abstracts, regroupement thématique par "
-                                  "recouvrement lexical, puis sélection d'extraits verbatim cités : chaque "
-                                  "énoncé du poster renvoie à une source numérotée."},
+            {"type": "p", "text": prose("methods", 380) or
+                "Recherche fédérée, lecture des abstracts, regroupement thématique par recouvrement "
+                "lexical, puis sélection d'extraits verbatim cités : chaque énoncé du poster renvoie à "
+                "une source numérotée."},
             {"type": "ev", "items": evidence("methods", 2)},
             {"type": "li", "items": [
                 f"« {t['label']} » — {t['size']} travaux, {t['mean_citations']:.0f} citations en moyenne"
@@ -80,8 +94,9 @@ def build_poster(review: dict[str, Any], query: str) -> dict[str, Any]:
     columns.append({
         "heading": "Résultats et limites",
         "blocks": [
-            {"type": "ev", "items": evidence("results", 3)},
-            {"type": "p", "text": "Limites déclarées par les auteurs du corpus :"},
+            {"type": "p", "text": prose("results", 360)},
+            {"type": "ev", "items": evidence("results", 2)},
+            {"type": "p", "text": prose("gaps", 300) or "Limites déclarées par les auteurs du corpus :"},
             {"type": "ev", "items": evidence("gaps", 2)},
         ],
     })

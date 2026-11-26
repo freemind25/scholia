@@ -1165,6 +1165,17 @@
     bindTab();
   }
 
+  function citeInline(text) {
+    // « … [12]. » → pastilles cliquables, texte échappé par morceaux
+    const parts = String(text || '').split(/(\[\d+(?:,\s*\d+)*\])/g);
+    return parts.map((part) => {
+      const m = part.match(/^\[(\d+(?:,\s*\d+)*)\]$/);
+      if (!m) return esc(part);
+      const nums = m[1].split(',').map((x) => x.trim());
+      return citeButtons(nums);
+    }).join('');
+  }
+
   function citeButtons(cites) {
     return `<span class="cites">${cites.map((c) => `<button class="cite" data-cite="${c}">${c}</button>`).join('')}</span>`;
   }
@@ -1177,17 +1188,20 @@
         <div>
           <h2 class="review-title">${esc(rev.title)}</h2>
           <div class="review-sub">
-            Synthèse extractive · ${st.n_sources} sources · ${esc(st.year_min || '—')}–${esc(st.year_max || '—')} ·
+            Revue rédigée · ${st.n_sources} sources · ${esc(st.year_min || '—')}–${esc(st.year_max || '—')} ·
             ${st.n_themes} axes · chaque énoncé renvoie à sa notice
           </div>
           ${rev.sections.map((sec, i) => `
             <section class="sec ${sec.kind}">
               <h3>${esc(sec.heading)} <span class="n">${String(i + 1).padStart(2, '0')}</span></h3>
-              <div class="lead">${esc(sec.lead)}</div>
-              ${sec.evidence.length ? sec.evidence.map((ev) => `
+              ${(sec.paragraphs || []).length ? '' : `<div class="lead">${esc(sec.lead)}</div>`}
+              ${(sec.paragraphs || []).map((para) => `<p class="prose">${citeInline(para)}</p>`).join('')}
+              ${sec.evidence.length ? `
+                ${(sec.paragraphs || []).length ? '<div class="proof-label">Preuves verbatim</div>' : ''}
+                ${sec.evidence.map((ev) => `
                 <div class="ev" data-cites="${ev.cites.join(',')}">
                   <p>« ${esc(ev.text)} » ${citeButtons(ev.cites)}</p>
-                </div>`).join('') : '<div class="lead">Aucun extrait exploitable dans cette catégorie pour ce corpus.</div>'}
+                </div>`).join('')}` : ((sec.paragraphs || []).length ? '' : '<div class="lead">Aucun extrait exploitable dans cette catégorie pour ce corpus.</div>')}
             </section>`).join('')}
           <div class="sec">
             <h3>Axes du corpus</h3>

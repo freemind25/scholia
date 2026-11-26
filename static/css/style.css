@@ -625,3 +625,15 @@ input, textarea, select { font-family: inherit; color: inherit; }
 /* Ne pas recouvrir le dock de saisie de l'espace de travail */
 body:has(#dock-input) .version-bar { bottom: 96px; }
 @media (max-width: 560px) { .version-bar { left: 12px; right: 12px; transform: translateY(24px); } .version-bar.is-in { transform: translateY(0); } }
+
+/* Rédaction de la revue : texte continu, preuves en retrait */
+.prose {
+  font-size: 15px; line-height: 1.72; color: var(--ink);
+  margin: 10px 0 14px; max-width: 78ch; text-align: justify; hyphens: auto;
+}
+.prose + .prose { margin-top: -2px; }
+.proof-label {
+  margin: 18px 0 8px; font: 600 10px/1 var(--mono, monospace);
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+}
+.sec.synthesis .prose { border-left: 2px solid var(--gold, #9A7B4F); padding-left: 14px; }
