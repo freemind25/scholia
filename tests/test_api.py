@@ -140,3 +140,19 @@ def test_render_chart_svg_stateless():
     assert r.status_code == 200, r.text
     assert r.text.startswith("<svg")
     assert client.post("/api/render/chart.svg", json={"review": _review(), "which": "nope"}).status_code == 404
+
+
+def test_asset_versioning_and_page_marker():
+    """/api/version non caché + empreinte présente dans le HTML servi."""
+    v = client.get("/api/version")
+    assert v.status_code == 200
+    assert "no-store" in v.headers["cache-control"]
+    version = v.json()["version"]
+    assert len(version) == 10
+    for page in ("/", "/app"):
+        r = client.get(page)
+        assert r.status_code == 200
+        assert f'<meta name="scholia-version" content="{version}">' in r.text
+        assert "?v=DEV" not in r.text
+        assert f"?v={version}" in r.text
+        assert r.headers["cache-control"] == "no-cache, must-revalidate"

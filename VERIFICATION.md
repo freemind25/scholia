@@ -121,3 +121,12 @@ cd scholia && python -m pytest tests -q   # 24 tests, hors ligne
 Couverture des tests : noyau de synthèse, exports (dont PDF et rapports), 7 modes ajoutés, contrats HTTP
 (`/api/health`, exports de run, endpoints sans état), figure SVG, poster SVG+PNG, grille d'évaluation,
 polissage, statistiques, lacune, design, manuscrit.
+
+## Versionnement des assets et rechargement forcé
+
+Les pages sont servies en `Cache-Control: no-cache, must-revalidate` et les assets portent
+l'empreinte des fichiers (`/static/js/workspace.js?v=…`). `GET /api/version` renvoie cette
+empreinte en `no-store` ; `static/js/version-check.js` la compare toutes les 90 s (et au retour
+de focus sur l'onglet) et affiche un bandeau « Une nouvelle version de Scholia est disponible »
+avec un bouton *Recharger*. Un onglet resté ouvert après un déploiement ne peut donc plus
+exécuter indéfiniment l'ancien JavaScript — c'est ce qui masquait l'onglet Poster.

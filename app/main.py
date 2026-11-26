@@ -188,8 +188,21 @@ def _page(name: str) -> HTMLResponse:
     Sans cela, un onglet resté ouvert après un déploiement continue d'exécuter
     l'ancien JavaScript : les nouveaux modes n'apparaissent jamais.
     """
-    html = (STATIC / name).read_text(encoding="utf-8").replace("?v=DEV", f"?v={_asset_version()}")
+    version = _asset_version()
+    html = (STATIC / name).read_text(encoding="utf-8").replace("?v=DEV", f"?v={version}")
+    # L'empreinte voyage aussi dans la page : version-check.js la compare au
+    # serveur et propose un rechargement dès qu'un déploiement est passé.
+    tag = f'<meta name="scholia-version" content="{version}">'
+    if "<meta charset" in html:
+        html = html.replace("<head>", "<head>\n" + tag, 1)
     return HTMLResponse(html, headers={"Cache-Control": "no-cache, must-revalidate"})
+
+
+@app.get("/api/version")
+def asset_version() -> JSONResponse:
+    """Empreinte courante des assets — interrogée par les onglets ouverts."""
+    return JSONResponse({"version": _asset_version()},
+                        headers={"Cache-Control": "no-store, max-age=0"})
 
 
 @app.get("/", response_class=HTMLResponse)
