@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scholia — Espace de travail IA pour la recherche académique</title>
+<meta name="description" content="Scholia est un espace de travail de recherche : recherche bibliographique fédérée, revues de littérature sourcées, figures et diapositives exportables. Chaque affirmation reliée à une source.">
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316140f'/%3E%3Cpath d='M8 10h7v13H8zM17 10h7v13h-7z' fill='%23faf8f4' opacity='.9'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<div class="announce">
+  <span class="dot"></span>
+  Semaine de lancement — accès Pro offert jusqu'au 31 décembre
+  <a href="#tarifs">Voir les tarifs</a>
+</div>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M20 18v3H6.5A2.5 2.5 0 0 1 4 18.5"/></svg>
+      </span>
+      Scholia
+    </a>
+    <div class="nav-links">
+      <a href="#fonctionnalites">Fonctionnalités</a>
+      <a href="#comment">Comment ça marche</a>
+      <a href="#transparence">Traçabilité</a>
+      <a href="#tarifs">Tarifs</a>
+      <a href="#" data-open-tools>Outils gratuits</a>
+    </div>
+    <div class="nav-actions">
+      <span class="lang">FR</span>
+      <a class="btn btn-quiet btn-sm" href="/app">Se connecter</a>
+      <a class="btn btn-primary btn-sm" href="/app">
+        Ouvrir Scholia
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-head">
+      <div class="eyebrow">Le codex de la recherche — toutes les disciplines, toutes les étapes</div>
+      <h1>La recherche <em>commence</em> ici.</h1>
+      <p class="lede">Posez une question de recherche, déposez un PDF ou décrivez le texte dont vous avez besoin. Scholia interroge OpenAlex, arXiv et PubMed, lit les abstracts — ou le texte intégral de votre article — et rédige une synthèse dont chaque phrase renvoie à sa source.</p>
+      <div class="badges">
+        <span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2e5d4f" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          Chaque affirmation reliée à une source
+        </span>
+        <span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2e5d4f" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          Privé par défaut
+        </span>
+        <span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2e5d4f" stroke-width="2"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 16l9 5 9-5"/></svg>
+          Conçu pour les chercheurs
+        </span>
+      </div>
+    </div>
+
+    <form class="composer" id="composer">
+      <textarea id="query" rows="2" placeholder="Posez une question de recherche, collez l'URL d'un article ou décrivez le texte dont vous avez besoin…"></textarea>
+      <div class="composer-bar">
+        <div class="chips" id="modes">
+          <button type="button" class="chip" data-mode="lite" aria-pressed="false"><span class="k"></span>Lite</button>
+          <button type="button" class="chip" data-mode="review" aria-pressed="true"><span class="k"></span>Revue de littérature</button>
+          <button type="button" class="chip" data-mode="slides" aria-pressed="false"><span class="k"></span>Diapositives</button>
+          <button type="button" class="chip" data-mode="figure" aria-pressed="false"><span class="k"></span>Figure scientifique</button>
+          <button type="button" class="chip" data-mode="grant" aria-pressed="false"><span class="k"></span>Projet de financement</button>
+        </div>
+        <div class="composer-foot">
+          <div class="src-toggle">
+            <label><input type="checkbox" checked data-src="openalex">OpenAlex</label>
+            <label><input type="checkbox" checked data-src="arxiv">arXiv</label>
+            <label><input type="checkbox" checked data-src="pubmed">PubMed</label>
+          </div>
+          <div class="composer-send">
+          <button class="btn btn-accent" type="submit">
+            Lancer
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          </div>
+        </div>
+      </div>
+      <div class="composer-hint">
+        <span>Entrée pour lancer · Maj+Entrée pour une nouvelle ligne · PDF accepté dans l'espace de travail</span>
+        <span>·</span>
+        <span id="mode-desc">40 sources lues, synthèse thématique sourcée</span>
+      </div>
+    </form>
+
+    <div class="suggestions">
+      <button class="suggestion" data-fill="Effets de la privation de sommeil sur la consolidation mnésique">Privation de sommeil et mémoire</button>
+      <button class="suggestion" data-fill="Microplastiques dans les écosystèmes d'eau douce : transfert trophique">Microplastiques en eau douce</button>
+      <button class="suggestion" data-fill="Édition de base CRISPR et effets hors cible">CRISPR et effets hors cible</button>
+      <button class="suggestion" data-fill="Grands modèles de langue pour la rédaction scientifique : évaluation">LLM et rédaction scientifique</button>
+      <button class="suggestion" data-fill="Codes de surface pour la correction d'erreur quantique">Correction d'erreur quantique</button>
+    </div>
+  </div>
+</header>
+
+<div class="trust">
+  <div class="wrap trust-inner">
+    <span class="trust-label">Interrogé en direct</span>
+    <div class="trust-items">
+      <span class="trust-item">OpenAlex</span>
+      <span class="trust-item">arXiv</span>
+      <span class="trust-item">PubMed</span>
+    </div>
+    <span class="trust-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2e5d4f" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      Aucune référence inventée — synthèse extractive traçable
+    </span>
+  </div>
+</div>
+
+<section class="section" id="fonctionnalites">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Un seul espace de travail</div>
+      <h2>Pour chaque étape, un artefact éditable.</h2>
+      <p>De la question de recherche au manuscrit : le corpus reste le même, les preuves aussi. Ce que vous exportez, vous pouvez le modifier.</p>
+    </div>
+
+    <div class="demos">
+      <article class="demo">
+        <div class="demo-top">
+          <div class="demo-window"><i></i><i></i><i></i></div>
+          <span class="demo-title">Revue de littérature</span>
+          <span class="demo-tag">Live</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-prompt">« Effets de la privation de sommeil sur la consolidation mnésique »</div>
+          <div class="demo-steps">
+            <div class="demo-step"><span class="tick">✓</span>Recherche fédérée · 50 notices</div>
+            <div class="demo-step"><span class="tick">✓</span>Lecture de 36 abstracts</div>
+            <div class="demo-step live"><span class="tick">●</span>Regroupement thématique…</div>
+          </div>
+          <div class="demo-quote">« Five hours of sleep deprivation decreases dendritic spine numbers selectively in hippocampal area CA1… » <span class="cite-chip">4</span></div>
+          <div class="demo-quote">« It is unclear, however, which of the many molecular changes directly contribute to memory deficits. » <span class="cite-chip">3</span></div>
+          <div class="demo-cites">
+            <span class="cite-chip">3</span><span class="cite-chip">7</span><span class="cite-chip">12</span><span class="cite-chip">18</span>
+          </div>
+          <div class="demo-foot">
+            <span class="file-pill">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h8l6 6v14H6z"/><path d="M14 2v6h6"/></svg>
+              revue.docx
+            </span>
+            <span>3 axes · 36 sources</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-top">
+          <div class="demo-window"><i></i><i></i><i></i></div>
+          <span class="demo-title">Diapositives</span>
+          <span class="demo-tag">.pptx</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-prompt">« Transformez ce corpus en deck de séminaire, avec notes d'orateur »</div>
+          <div class="demo-artifact">
+            <svg viewBox="0 0 400 210" role="img" aria-label="Aperçu de diapositive">
+              <rect width="400" height="210" fill="#16140f"/>
+              <rect x="28" y="30" width="120" height="6" rx="3" fill="#9fd3c0"/>
+              <text x="28" y="86" font-family="Georgia, serif" font-size="26" fill="#faf8f4">Sommeil &amp; mémoire</text>
+              <text x="28" y="112" font-family="Georgia, serif" font-size="26" fill="#faf8f4">ce que disent 36 études</text>
+              <rect x="28" y="140" width="180" height="3" rx="1.5" fill="#3a362c"/>
+              <rect x="28" y="152" width="140" height="3" rx="1.5" fill="#3a362c"/>
+              <text x="28" y="186" font-family="Arial, sans-serif" font-size="9" fill="#8f887b">1/9 · notes d'orateur incluses</text>
+            </svg>
+          </div>
+          <div class="demo-foot">
+            <span class="file-pill">slides.pptx</span>
+            <span>9 pages éditables</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-top">
+          <div class="demo-window"><i></i><i></i><i></i></div>
+          <span class="demo-title">Figure scientifique</span>
+          <span class="demo-tag">SVG</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-prompt">« Carte thématique du corpus, taille des points = citations »</div>
+          <div class="demo-artifact">
+            <img src="/static/img/carte.svg" alt="Carte thématique générée à partir du corpus">
+          </div>
+          <div class="demo-foot">
+            <span class="file-pill">carte.svg</span>
+            <span>Chaque point = un article</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="outils">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Recherche, rédaction, analyse</div>
+      <h2>Trois familles d'outils, un même corpus.</h2>
+      <p>Tous les modules partagent la même bibliothèque : ce que vous trouvez alimente ce que vous rédigez, figurez et exportez.</p>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <div class="f-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </div>
+        <div class="fkind">Recherche &amp; lecture</div>
+        <h3>Recherche &amp; lecture</h3>
+        <p>Une question, plusieurs bases savantes, un corpus classé et déduplicaté.</p>
+        <ul>
+          <li><span class="fdot"></span>Recherche bibliographique fédérée</li>
+          <li><span class="fdot"></span>Revue de littérature sourcée</li>
+          <li><span class="fdot"></span>Validation du sujet et de la lacune</li>
+          <li><span class="fdot"></span>Lecture de PDF (texte intégral, page par page) <span class="badge">new</span></li>
+          <li><span class="fdot"></span>Design de recherche et plan d'analyse</li>
+        </ul>
+      </div>
+      <div class="feature">
+        <div class="f-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16"/><path d="M7 16V9M12 16V4M17 16v-5"/></svg>
+        </div>
+        <div class="fkind">Rédaction &amp; subventions</div>
+        <h3>Rédaction &amp; subventions</h3>
+        <p>Des trames ancrées sur la littérature, pas des coquilles vides.</p>
+        <ul>
+          <li><span class="fdot"></span>Projet de financement</li>
+          <li><span class="fdot"></span>Humaniseur de texte <span class="badge">libre</span></li>
+          <li><span class="fdot"></span>Polissage de manuscrit</li>
+          <li><span class="fdot"></span>Rédaction de sections</li>
+          <li><span class="fdot"></span>Évaluation par les pairs simulée</li>
+        </ul>
+      </div>
+      <div class="feature">
+        <div class="f-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+        </div>
+        <div class="fkind">Visuels &amp; analyse</div>
+        <h3>Visuels &amp; analyse</h3>
+        <p>Des sorties éditables, exportables, réutilisables dans vos publications.</p>
+        <ul>
+          <li><span class="fdot"></span>Diapositives PowerPoint</li>
+          <li><span class="fdot"></span>Figure scientifique (SVG)</li>
+          <li><span class="fdot"></span>Carte thématique du corpus</li>
+          <li><span class="fdot"></span>Chronologie des publications</li>
+          <li><span class="fdot"></span>Export CSV / BibTeX / RIS</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="comment">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Le déroulé d'un run</div>
+      <h2>Quatre étapes, toutes inspectables.</h2>
+      <p>Rien n'est masqué : le journal du run indique les bases interrogées, le nombre d'abstracts lus et la provenance de chaque phrase.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="num">01</div>
+        <h4>Recherche fédérée</h4>
+        <p>La question est envoyée à OpenAlex, arXiv et PubMed. Les notices sont fusionnées et déduplicatées par DOI et titre.</p>
+      </div>
+      <div class="step-card">
+        <div class="num">02</div>
+        <h4>Lecture &amp; indexation</h4>
+        <p>Les abstracts sont reconstruits, tokenisés, vectorisés en TF-IDF. Seuls les travaux disposant d'un texte exploitable entrent dans la synthèse.</p>
+      </div>
+      <div class="step-card">
+        <div class="num">03</div>
+        <h4>Axes thématiques</h4>
+        <p>Un k-means déterministe regroupe le corpus en 2 à 4 axes, nommés d'après les expressions les plus discriminantes.</p>
+      </div>
+      <div class="step-card">
+        <div class="num">04</div>
+        <h4>Synthèse sourcée</h4>
+        <p>Des extraits verbatim sont sélectionnés pour illustrer cadre, méthodes, résultats et lacunes. Chacun porte sa référence.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="transparence">
+  <div class="wrap">
+    <div class="proof">
+      <div>
+        <div class="eyebrow">Traçabilité</div>
+        <h2 class="section-head" style="margin:8px 0 14px; padding:0">Chaque phrase porte son numéro de source.</h2>
+        <p class="muted" style="font-size:16px">Cliquez sur une référence pour ouvrir la notice : DOI, année, revue, nombre de citations, abstract complet. Le texte de la synthèse est extractif — Scholia ne reformule pas les résultats, il les cite.</p>
+        <div style="display:flex; gap:10px; margin-top:22px; flex-wrap:wrap">
+          <a class="btn btn-primary" href="/app">Essayer sur une question</a>
+          <a class="btn btn-ghost" href="#tarifs">Voir les tarifs</a>
+        </div>
+        <div class="small muted" style="margin-top:16px; max-width:440px">Les phrases de cadrage (volume, années, citations) sont calculées à partir des métadonnées du corpus : elles sont vérifiables dans l'onglet « Sources ».</div>
+      </div>
+      <div class="proof-card">
+        <header>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2e5d4f" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          revue — 36 sources lues · 2007–2026 · 3 axes
+        </header>
+        <div class="body">
+          <div class="proof-line"><span class="hl">Le corpus retenu compte 36 travaux couvrant 2007–2026 et structurés en 3 axes de littérature.</span></div>
+          <div class="proof-line inactive">« It is widely acknowledged that sleep deprivation has a profound effect on synaptic consolidation… » <span class="cite-chip">3</span></div>
+          <div class="proof-line inactive">« In mice, we find that five hours of sleep deprivation decreases dendritic spine numbers selectively in hippocampal area CA1… » <span class="cite-chip">4</span></div>
+          <div class="proof-line inactive">« It is unclear, however, which of the many molecular changes associated with sleep deprivation directly contribute to memory deficits… » <span class="cite-chip">3</span></div>
+        </div>
+        <div class="proof-sources">
+          <div class="proof-src"><span class="cite-chip">3</span> <span>Nature Reviews Neuroscience · 2019 · 1 482 citations · OpenAlex</span></div>
+          <div class="proof-src"><span class="cite-chip">4</span> <span>Journal of Neuroscience · 2021 · 214 citations · PubMed</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tarifs">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Tarifs</div>
+      <h2>Le plan Découverte est réellement utilisable.</h2>
+      <p>Ce prototype est ouvert : toutes les fonctions décrites ci-dessus sont accessibles sans compte. Les paliers payants illustrent la logique produit.</p>
+    </div>
+    <div class="pricing">
+      <div class="price-card">
+        <h3>Découverte</h3>
+        <div class="price">0 € <small>/ mois</small></div>
+        <ul>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Recherche fédérée illimitée</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Revue Lite (12 sources)</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Export .docx, BibTeX</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Outils gratuits</li>
+        </ul>
+        <a class="btn btn-ghost btn-block" href="/app">Commencer</a>
+      </div>
+      <div class="price-card featured">
+        <h3>Pro</h3>
+        <div class="price">19 € <small>/ mois</small></div>
+        <ul>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Corpus jusqu'à 40 sources</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Deck PowerPoint + notes d'orateur</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Figures SVG, carte thématique</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Trames de financement</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Historique de runs illimité</li>
+        </ul>
+        <a class="btn btn-accent btn-block" href="/app">Ouvrir l'espace</a>
+      </div>
+      <div class="price-card">
+        <h3>Laboratoire</h3>
+        <div class="price">Sur devis</div>
+        <ul>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Espaces partagés d'équipe</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Traitement local / on-premise</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Journal d'audit et conformité</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Formation des équipes</li>
+        </ul>
+        <a class="btn btn-ghost btn-block" href="#contact">Nous écrire</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer" id="contact">
+  <div class="wrap">
+    <div>
+      <div class="brand">
+        <span class="brand-mark">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M20 18v3H6.5A2.5 2.5 0 0 1 4 18.5"/></svg>
+        </span>
+        Scholia
+      </div>
+      <p class="about">Espace de travail de recherche : littérature fédérée, synthèses sourcées, figures et diapositives. Prototype pédagogique reconstruit à partir des fonctions publiques d'un assistant de recherche académique — non affilié à Yila AI.</p>
+    </div>
+    <div>
+      <h5>Produit</h5>
+      <a href="#fonctionnalites">Fonctionnalités</a>
+      <a href="#tarifs">Tarifs</a>
+      <a href="/app">Ouvrir Scholia</a>
+      <a href="#" data-open-tools>Outils gratuits</a>
+    </div>
+    <div>
+      <h5>Méthode</h5>
+      <a href="#comment">Déroulé d'un run</a>
+      <a href="#transparence">Traçabilité</a>
+      <a href="/api/docs" target="_blank" rel="noopener">API (OpenAPI)</a>
+    </div>
+    <div>
+      <h5>Sources</h5>
+      <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a>
+      <a href="https://arxiv.org" target="_blank" rel="noopener">arXiv</a>
+      <a href="https://pubmed.ncbi.nlm.nih.gov" target="_blank" rel="noopener">PubMed</a>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="footer-bottom">
+      <span>© 2026 Scholia</span>
+      <span>·</span>
+      <span>Prototype — les sorties doivent être relues avant publication.</span>
+      <span style="margin-left:auto">Données bibliographiques : OpenAlex, arXiv, PubMed.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toasts" id="toasts"></div>
+<script src="/static/js/common.js"></script>
+<script src="/static/js/landing.js"></script>
+</body>
+</html>

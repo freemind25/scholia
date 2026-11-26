@@ -1,0 +1,7 @@
+data/
+examples/
+tests/
+__pycache__/
+*.pyc
+.pytest_cache/
+shots/

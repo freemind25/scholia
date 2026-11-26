@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace de travail — Scholia</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316140f'/%3E%3Cpath d='M8 10h7v13H8zM17 10h7v13h-7z' fill='%23faf8f4' opacity='.9'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="ws">
+  <aside class="sidebar">
+    <a class="side-brand" href="/">
+      <span class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M20 18v3H6.5A2.5 2.5 0 0 1 4 18.5"/></svg>
+      </span>
+      Scholia
+    </a>
+
+    <button class="btn btn-primary btn-block" id="new-run" style="margin-top:4px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+      Nouvelle recherche
+    </button>
+
+    <div class="side-section">Modes</div>
+    <div id="mode-list"></div>
+
+    <div class="side-section">Documents (PDF)</div>
+    <div id="doc-list"><div class="small muted" style="padding:8px">Chargement…</div></div>
+
+    <div class="side-section">Runs récents</div>
+    <div id="recents"><div class="small muted" style="padding:8px">Chargement…</div></div>
+
+    <div class="side-foot">
+      <button class="side-item" data-open-tools>
+        <span class="ico">✳</span> Outils gratuits
+      </button>
+      <a class="side-item" href="/api/docs" target="_blank" rel="noopener">
+        <span class="ico">⌘</span> API OpenAPI
+      </a>
+      <a class="side-item" href="/">
+        <span class="ico">←</span> Site public
+      </a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="mobile-bar">
+      <a class="brand" href="/">
+        <span class="brand-mark" style="width:26px;height:26px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M20 18v3H6.5A2.5 2.5 0 0 1 4 18.5"/></svg>
+        </span>
+        Scholia
+      </a>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost btn-sm" data-open-tools>Outils</button>
+      <button class="btn btn-primary btn-sm" id="mobile-new">＋ Recherche</button>
+    </div>
+    <div class="topbar">
+      <div class="crumb">
+        <a href="/" class="muted">Scholia</a>
+        <span>/</span>
+        <b id="crumb-title">Espace de travail</b>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill" id="top-pill">prêt</span>
+        <button class="btn btn-ghost btn-sm" id="top-tools" data-open-tools>Outils</button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage"></div>
+
+    <div class="dock" id="dock">
+      <form class="dock-inner" id="dock-form">
+        <input id="dock-input" type="text" placeholder="Affiner : ajoutez une contrainte, une population, une période…" autocomplete="off">
+        <span class="hint" id="dock-hint">↵ pour relancer</span>
+        <select class="select" id="dock-mode" style="height:36px"></select>
+        <button class="btn btn-accent btn-sm" type="submit">Lancer</button>
+      </form>
+    </div>
+  </main>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<script src="/static/js/common.js"></script>
+<script src="/static/js/workspace.js"></script>
+</body>
+</html>

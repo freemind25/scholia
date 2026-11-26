@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 586" width="760" height="586" font-family="Georgia, serif">
+<rect width="760" height="586" fill="#FAF8F4"/>
+<text x="56" y="58" font-size="30" fill="#17150F" font-weight="bold">Carte thématique du corpus</text>
+<text x="56" y="88" font-size="14" fill="#6B6660" font-family="Arial, sans-serif">28 sources · 3 axes · fenêtre 1984–2025 · taille du point = citations</text>
+<text x="704" y="58" font-size="12" fill="#6B6660" text-anchor="end" font-family="Arial, sans-serif">Scholia</text>
+<rect x="56.0" y="120.0" width="311.0" height="194.0" rx="10" fill="#FFFFFF" stroke="#E2DCD1"/>
+<rect x="56.0" y="120.0" width="4" height="194.0" fill="#2E5D4F"/>
+<text x="78.0" y="154.0" font-size="19" fill="#17150F" font-weight="bold">Processes</text>
+<text x="78.0" y="184.0" font-size="12" fill="#6B6660" font-family="Arial, sans-serif">13 articles · 1984–2025 · cit. moy. 76.7</text>
+<g><circle cx="93.0" cy="223.0" r="11.0" fill="#2E5D4F" opacity="0.85"/><title>[1] The Common Effects of Sleep Deprivation on Human Long-Term Memory and Cognitive Control Processes (2022)</title></g>
+<g><circle cx="128.8" cy="221.8" r="9.8" fill="#2E5D4F" opacity="0.85"/><title>[3] A brief period of sleep deprivation negatively impacts the acquisition, consolidation, and retrieval of object-location memories (2020)</title></g>
+<g><circle cx="169.0" cy="225.0" r="13.0" fill="#2E5D4F" opacity="0.85"/><title>[4] Neurobiological Consequences of Sleep Deprivation (2013)</title></g>
+<g><circle cx="206.0" cy="225.0" r="13.0" fill="#2E5D4F" opacity="0.85"/><title>[7] Functional neuroimaging insights into how sleep and sleep deprivation affect memory and cognition (2008)</title></g>
+<g><circle cx="236.7" cy="218.7" r="6.7" fill="#2E5D4F" opacity="0.85"/><title>[9] Effects of Sleep Deprivation on Learning and Memory: A Review Study (2023)</title></g>
+<g><circle cx="276.5" cy="221.5" r="9.5" fill="#2E5D4F" opacity="0.85"/><title>[11] The effects of sleep deprivation on item and associative recognition memory. (2018)</title></g>
+<g><circle cx="317.0" cy="225.0" r="13.0" fill="#2E5D4F" opacity="0.85"/><title>[14] The case against memory consolidation in REM sleep (2000)</title></g>
+<g><circle cx="91.9" cy="259.9" r="9.9" fill="#2E5D4F" opacity="0.85"/><title>[15] Acute Sleep Deprivation Blocks Short- and Long-Term Operant Memory inAplysia (2016)</title></g>
+<g><circle cx="129.9" cy="260.9" r="10.9" fill="#2E5D4F" opacity="0.85"/><title>[18] Sleep and memory (1984)</title></g>
+<g><circle cx="164.9" cy="258.9" r="8.9" fill="#2E5D4F" opacity="0.85"/><title>[19] Effects of benzodiazepines, sleep and sleep deprivation on vigilance and memory. (1997)</title></g>
+<g><circle cx="197.0" cy="254.0" r="4.0" fill="#2E5D4F" opacity="0.85"/><title>[21] The Role of Sleep and the Effects of Sleep Loss on Cognitive, Affective, and Behavioral Processes. (2025)</title></g>
+<g><circle cx="234.0" cy="254.0" r="4.0" fill="#2E5D4F" opacity="0.85"/><title>[23] Mechanisms, consequences and role of interventions for sleep deprivation: Focus on mild cognitive impairment and Alzheimer's disease in elderly. (2024)</title></g>
+<rect x="393.0" y="120.0" width="311.0" height="194.0" rx="10" fill="#FFFFFF" stroke="#E2DCD1"/>
+<rect x="393.0" y="120.0" width="4" height="194.0" fill="#B8573A"/>
+<text x="415.0" y="154.0" font-size="19" fill="#17150F" font-weight="bold">Slow Wave</text>
+<text x="415.0" y="184.0" font-size="12" fill="#6B6660" font-family="Arial, sans-serif">9 articles · 2001–2022 · cit. moy. 165.8</text>
+<g><circle cx="426.9" cy="219.9" r="7.9" fill="#B8573A" opacity="0.85"/><title>[2] Effects of Daytime Food Intake on Memory Consolidation during Sleep or Sleep Deprivation (2012)</title></g>
+<g><circle cx="469.0" cy="225.0" r="13.0" fill="#B8573A" opacity="0.85"/><title>[5] Sleep Deprivation Selectively Impairs Memory Consolidation for Contextual Fear Conditioning (2003)</title></g>
+<g><circle cx="500.5" cy="219.5" r="7.5" fill="#B8573A" opacity="0.85"/><title>[6] Sleep Deprivation During Memory Consolidation, but Not Before Memory Retrieval, Widens Threat Generalization to New Stimuli (2022)</title></g>
+<g><circle cx="543.0" cy="225.0" r="13.0" fill="#B8573A" opacity="0.85"/><title>[8] Effects of Sleep Deprivation on Memory in Mice: Role of State-Dependent Learning (2010)</title></g>
+<g><circle cx="580.0" cy="225.0" r="13.0" fill="#B8573A" opacity="0.85"/><title>[12] Sleeping brain, learning brain. The role of sleep for memory systems (2001)</title></g>
+<g><circle cx="617.0" cy="225.0" r="13.0" fill="#B8573A" opacity="0.85"/><title>[13] A Time for Learning and a Time for Sleep: The Effect of Sleep Deprivation on Contextual Fear Conditioning at Different Times of the Day (2010)</title></g>
+<g><circle cx="654.0" cy="225.0" r="13.0" fill="#B8573A" opacity="0.85"/><title>[16] Slow Wave Sleep and REM Sleep Awakenings Do Not Affect Sleep Dependent Memory Consolidation (2009)</title></g>
+<g><circle cx="432.0" cy="263.0" r="13.0" fill="#B8573A" opacity="0.85"/><title>[17] Memory consolidation during sleep: Interactive effects of sleep stages and HPA regulation (2008)</title></g>
+<g><circle cx="460.0" cy="254.0" r="4.0" fill="#B8573A" opacity="0.85"/><title>[28] Effects of sleep on memory for conditioned fear and fear extinction. (2015)</title></g>
+<rect x="56.0" y="340.0" width="311.0" height="194.0" rx="10" fill="#FFFFFF" stroke="#E2DCD1"/>
+<rect x="56.0" y="340.0" width="4" height="194.0" fill="#7C6A9B"/>
+<text x="78.0" y="374.0" font-size="19" fill="#17150F" font-weight="bold">Memories</text>
+<text x="78.0" y="404.0" font-size="12" fill="#6B6660" font-family="Arial, sans-serif">6 articles · 2009–2025 · cit. moy. 2.8</text>
+<g><circle cx="89.7" cy="439.7" r="7.7" fill="#7C6A9B" opacity="0.85"/><title>[10] Acute sleep deprivation and the selective consolidation of emotional memories (2019)</title></g>
+<g><circle cx="123.0" cy="436.0" r="4.0" fill="#7C6A9B" opacity="0.85"/><title>[20] Sleep deprivation and memory: effects in acquisition, consolidation, retrieval and extinction. (2009)</title></g>
+<g><circle cx="160.0" cy="436.0" r="4.0" fill="#7C6A9B" opacity="0.85"/><title>[22] Sleep deprivation and memory consolidation in rats: A meta-analysis of experimental studies. (2025)</title></g>
+<g><circle cx="197.0" cy="436.0" r="4.0" fill="#7C6A9B" opacity="0.85"/><title>[25] Preferential Consolidation of Emotional Memory During Sleep: A Meta-Analysis. (2019)</title></g>
+<g><circle cx="234.0" cy="436.0" r="4.0" fill="#7C6A9B" opacity="0.85"/><title>[26] The effect of sleep deprivation on emotional memory consolidation in participants reporting depressive symptoms. (2018)</title></g>
+<g><circle cx="271.0" cy="436.0" r="4.0" fill="#7C6A9B" opacity="0.85"/><title>[27] Causal evidence for the role of REM sleep theta rhythm in contextual memory consolidation. (2016)</title></g>
+<text x="56" y="568" font-size="11" fill="#6B6660" font-family="Arial, sans-serif">Figure générée à partir des métadonnées réelles du corpus (OpenAlex / arXiv / PubMed). Chaque point renvoie à sa notice dans l’onglet Sources.</text>
+</svg>
