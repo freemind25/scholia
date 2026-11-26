@@ -256,6 +256,7 @@ GENERIC = {
     "proposed", "conducted", "reported", "observed", "suggest", "suggests", "suggested",
     "predicting", "predicted", "target", "targets", "factor", "factors", "architecture",
     "architectures", "learning", "neural", "series", "feature", "features", "value", "values",
+    "environment", "environments", "temporal", "temporal",
 }
 
 
@@ -286,7 +287,8 @@ def _label_cluster(
     single = [
         kv
         for kv in all_phrases
-        if kv[0].count(" ") == 0 and len(kv[0]) >= 6 and kv[1] >= 3 and kv[0] not in GENERIC
+        if kv[0].count(" ") == 0 and len(kv[0]) >= 6 and kv[1] >= 3
+        and kv[0] not in GENERIC and "-" not in kv[0]
     ]
 
     best = None
