@@ -183,6 +183,7 @@ def _layout(poster: dict[str, Any]) -> list[tuple]:
 # rendus
 # --------------------------------------------------------------------------- #
 def to_svg(poster: dict[str, Any]) -> str:
+    probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
         f'viewBox="0 0 {W} {H}" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">'
@@ -199,9 +200,13 @@ def to_svg(poster: dict[str, Any]) -> str:
             weight = "bold" if "bold" in face else "normal"
             family = "DejaVu Serif, Georgia, serif" if "serif" in face else "DejaVu Sans, Helvetica, sans-serif"
             style = ' font-style="italic"' if "italic" in face or face == "sans-italic" else ""
+            # largeur verrouillée : le navigateur substitue souvent la police, ce qui
+            # provoquerait des chevauchements si le retour à la ligne dépendait de ses métriques
+            width = probe.textlength(text, font=_font(face, size))
             parts.append(
                 f'<text x="{x}" y="{y + size}" font-size="{size}" font-weight="{weight}" '
-                f'font-family="{family}"{style} fill="{color}">{escape(text)}</text>'
+                f'font-family="{family}"{style} fill="{color}" textLength="{width:.1f}" '
+                f'lengthAdjust="spacingAndGlyphs">{escape(text)}</text>'
             )
     parts.append("</svg>")
     return "\n".join(parts)

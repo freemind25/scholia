@@ -1002,9 +1002,25 @@
         <button class="btn btn-ghost btn-sm" id="dl-poster-svg">Version vectorielle (SVG)</button>
       </div>
       <div class="card" style="padding:10px; background:#fff">
-        <img src="${src}" alt="Poster académique"
+        <img id="poster-img" src="${src}" alt="Poster académique"
              style="width:100%; height:auto; display:block; border:1px solid #E3DCCE; border-radius:4px" />
       </div>`;
+  }
+
+  async function renderPosterPreview() {
+    const img = document.getElementById('poster-img');
+    const run = state.run;
+    const poster = (run && run.report || {}).poster;
+    if (!img || !poster) return;
+    try {
+      const res = await fetch('/api/render/poster.png', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ poster }),
+      });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      img.src = URL.createObjectURL(blob);
+    } catch (e) { /* aperçu SVG conservé */ }
   }
 
   function bindPosterButtons() {
@@ -1012,6 +1028,7 @@
     const svg = document.getElementById('dl-poster-svg');
     if (png) png.addEventListener('click', () => downloadPoster(state.run, 'png'));
     if (svg) svg.addEventListener('click', () => downloadPoster(state.run, 'svg'));
+    renderPosterPreview();
   }
 
   function viewRubric(rep) {
