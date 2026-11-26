@@ -18,6 +18,7 @@
   };
 
   const TEXT_MODES = new Set(['peer', 'polish']);
+  const REPORT_MODES = new Set(['poster', 'peer', 'manuscript', 'data', 'gap', 'design', 'polish']);
 
   const stage = document.getElementById('stage');
   const crumb = document.getElementById('crumb-title');
@@ -404,7 +405,10 @@
       }
       progress.finish();
       state.run = run;
-      state.tab = run.kind === 'document' ? 'lecture' : (run.mode === 'grant' ? 'projet' : 'revue');
+      const extra = run.kind === 'report' ? REPORT_EXTRA_TAB[((run.report || {}).extras || {}).kind] : null;
+      state.tab = run.kind === 'document' ? 'lecture'
+        : run.kind === 'report' ? (extra ? extra[0] : 'rapport')
+        : (run.mode === 'grant' ? 'projet' : 'revue');
       state.openAbstract.clear();
       state.sourceQuery = '';
       history.replaceState({}, '', '/app?run=' + run.id);
@@ -902,7 +906,10 @@
     if ((st.n_sources || 0) > 0) tabs.push(['sources', `Sources (${st.n_sources})`]);
     if (REPORT_EXTRA_TAB[kind]) tabs.push(REPORT_EXTRA_TAB[kind]);
     tabs.push(['journal', 'Journal du run']);
-    if (!tabs.some(([id]) => id === state.tab)) state.tab = 'rapport';
+    if (!tabs.some(([id]) => id === state.tab)) {
+      // le livrable d'abord : un poster s'ouvre sur le poster, une grille sur la grille…
+      state.tab = REPORT_EXTRA_TAB[kind] ? REPORT_EXTRA_TAB[kind][0] : 'rapport';
+    }
 
     const extras = rep.extras || {};
     const badge = kind === 'rubric'
@@ -981,6 +988,12 @@
   function viewReport(rep) {
     const extras = rep.extras || {};
     const lead = rep.lead ? `<p class="lead">${esc(rep.lead)}</p>` : '';
+    const thumbnail = extras.kind === 'poster' && extras.svg
+      ? `<div class="card" style="padding:10px; background:#fff; margin:14px 0">
+           <img src="${svgDataUri(extras.svg)}" alt="Aperçu du poster" style="width:100%; height:auto; display:block; border:1px solid #E3DCCE; border-radius:4px" />
+           <div class="small muted" style="padding:8px 2px 2px">Aperçu — l'onglet « Poster » permet le téléchargement PNG et SVG.</div>
+         </div>`
+      : '';
     const sections = (rep.sections || []).map((s) => `
       <section style="margin-top:22px">
         <h2 style="font-family:var(--serif); font-size:21px; margin-bottom:8px">${esc(s.heading)}</h2>
@@ -988,7 +1001,7 @@
         ${(s.bullets || []).length ? `<ul style="margin:8px 0 12px 18px; line-height:1.7">${s.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
         ${(s.evidence || []).map(reportEvidence).join('')}
       </section>`).join('');
-    return `${lead}${sections}${reportTables(extras)}`;
+    return `${thumbnail}${lead}${sections}${reportTables(extras)}`;
   }
 
   function viewPosterView(run) {
@@ -1578,7 +1591,8 @@
       askDocument(value);
       return;
     }
-    if (TEXT_MODES.has(mode) || state.run.kind === 'report' && TEXT_MODES.has(mode)) {
+    if (TEXT_MODES.has(mode) || REPORT_MODES.has(mode)) {
+      // pas d'affinage : ces modes produisent un livrable complet, on relance proprement
       startRun({ query: value, mode, sources: ['openalex', 'arxiv', 'pubmed'] });
       return;
     }

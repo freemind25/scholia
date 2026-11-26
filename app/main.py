@@ -4,6 +4,7 @@ Lancement :  uvicorn app.main:app --reload --port 8000
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
@@ -172,14 +173,33 @@ def list_runs(limit: int = 30) -> list[dict[str, Any]]:
 # --------------------------------------------------------------------------- #
 # pages
 # --------------------------------------------------------------------------- #
+def _asset_version() -> str:
+    """Empreinte des fichiers statiques : change dès qu'un JS/CSS change."""
+    digest = hashlib.md5()
+    for path in sorted((STATIC / "js").glob("*.js")) + sorted((STATIC / "css").glob("*.css")):
+        stat = path.stat()
+        digest.update(f"{path.name}:{stat.st_size}:{int(stat.st_mtime)}".encode())
+    return digest.hexdigest()[:10]
+
+
+def _page(name: str) -> HTMLResponse:
+    """Sert une page en remplaçant le marqueur de version des assets.
+
+    Sans cela, un onglet resté ouvert après un déploiement continue d'exécuter
+    l'ancien JavaScript : les nouveaux modes n'apparaissent jamais.
+    """
+    html = (STATIC / name).read_text(encoding="utf-8").replace("?v=DEV", f"?v={_asset_version()}")
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache, must-revalidate"})
+
+
 @app.get("/", response_class=HTMLResponse)
-def landing() -> FileResponse:
-    return FileResponse(STATIC / "index.html")
+def landing() -> HTMLResponse:
+    return _page("index.html")
 
 
 @app.get("/app", response_class=HTMLResponse)
-def workspace() -> FileResponse:
-    return FileResponse(STATIC / "workspace.html")
+def workspace() -> HTMLResponse:
+    return _page("workspace.html")
 
 
 @app.get("/api/health")
