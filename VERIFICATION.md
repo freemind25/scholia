@@ -115,7 +115,7 @@ aucune image ne dépend donc du stockage de l'instance qui a servi la requête.
 
 ```bash
 python verif_integration.py          # 12 modes + PDF + outils + recherche, en production
-cd scholia && python -m pytest tests -q   # 22 tests, hors ligne
+cd scholia && python -m pytest tests -q   # 24 tests, hors ligne
 ```
 
 Couverture des tests : noyau de synthèse, exports (dont PDF et rapports), 7 modes ajoutés, contrats HTTP
