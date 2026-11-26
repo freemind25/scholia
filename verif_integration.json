@@ -2,23 +2,23 @@
  "pages": {
   "/": {
    "status": 200,
-   "bytes": 23204,
-   "ms": 294
+   "bytes": 23481,
+   "ms": 278
   },
   "/app": {
    "status": 200,
    "bytes": 3602,
-   "ms": 288
+   "ms": 270
   },
   "/api/docs": {
    "status": 200,
    "bytes": 1006,
-   "ms": 278
+   "ms": 305
   },
   "/openapi.json": {
    "status": 200,
-   "bytes": 16479,
-   "ms": 270,
+   "bytes": 18157,
+   "ms": 260,
    "paths": [
     "/",
     "/api/documents",
@@ -29,7 +29,10 @@
     "/api/health",
     "/api/runs",
     "/api/runs/{run_id}",
+    "/api/runs/{run_id}/artifacts/chart/{which}.svg",
     "/api/runs/{run_id}/artifacts/figure.svg",
+    "/api/runs/{run_id}/artifacts/poster.png",
+    "/api/runs/{run_id}/artifacts/poster.svg",
     "/api/runs/{run_id}/export/{fmt}",
     "/api/runs/{run_id}/refine",
     "/api/runs/{run_id}/themes/{index}",
@@ -45,8 +48,8 @@
   },
   "/api/health": {
    "status": 200,
-   "bytes": 163,
-   "ms": 262,
+   "bytes": 223,
+   "ms": 133,
    "json": {
     "ok": true,
     "modes": [
@@ -55,9 +58,16 @@
      "slides",
      "figure",
      "grant",
+     "poster",
+     "peer",
+     "manuscript",
+     "data",
+     "gap",
+     "design",
+     "polish",
      "pdf"
     ],
-    "time": "2026-11-26T16:56:02.688791+00:00",
+    "time": "2026-11-26T17:07:45.632572+00:00",
     "storage": {
      "ephemeral": true,
      "runs": 0,
@@ -68,7 +78,7 @@
  },
  "search": {
   "status": 200,
-  "ms": 881,
+  "ms": 1263,
   "count": 37,
   "per_source": {
    "OpenAlex": 20,
@@ -108,9 +118,9 @@
  "modes": {
   "lite": {
    "status": 200,
-   "ms": 662,
-   "run_id": "19b613c9622c",
-   "kind": null,
+   "ms": 605,
+   "run_id": "678d932bd014",
+   "kind": "literature",
    "n_sources": 17,
    "databases": {
     "OpenAlex": 7,
@@ -185,9 +195,9 @@
   },
   "review": {
    "status": 200,
-   "ms": 1477,
-   "run_id": "8557b5de1a28",
-   "kind": null,
+   "ms": 1075,
+   "run_id": "8b496277c55c",
+   "kind": "literature",
    "n_sources": 33,
    "databases": {
     "OpenAlex": 26,
@@ -225,7 +235,7 @@
     },
     "pptx": {
      "status": 200,
-     "bytes": 77563,
+     "bytes": 77562,
      "check": "zip/OOXML OK"
     },
     "bib": {
@@ -284,9 +294,9 @@
   },
   "slides": {
    "status": 200,
-   "ms": 959,
-   "run_id": "c2fb089dbf37",
-   "kind": null,
+   "ms": 791,
+   "run_id": "88e12fea06aa",
+   "kind": "literature",
    "n_sources": 36,
    "databases": {
     "OpenAlex": 22,
@@ -369,30 +379,30 @@
   },
   "figure": {
    "status": 200,
-   "ms": 1123,
-   "run_id": "6bcb8821a7cb",
-   "kind": null,
+   "ms": 1277,
+   "run_id": "03b3308ae40e",
+   "kind": "literature",
    "n_sources": 36,
    "databases": {
-    "OpenAlex": 24,
+    "OpenAlex": 23,
     "PubMed": 9,
     "arXiv": 8
    },
    "n_themes": 3,
    "window": "2014-2026",
-   "citations": 6324,
+   "citations": 6206,
    "sections": [
     "Cadrage du corpus",
-    "Structure & Protein",
     "Machine Learning",
+    "Structure & Protein",
     "Interactions",
     "Méthodes et protocoles comparés",
     "Résultats et force des preuves",
     "Lacunes déclarées et perspectives"
    ],
    "themes": [
-    "Structure & Protein",
     "Machine Learning",
+    "Structure & Protein",
     "Interactions"
    ],
    "steps": [
@@ -405,17 +415,17 @@
    "exports": {
     "figure": {
      "status": 200,
-     "bytes": 7621,
+     "bytes": 7420,
      "check": "SVG OK"
     },
     "csv": {
      "status": 200,
-     "bytes": 60858,
+     "bytes": 60127,
      "check": "CSV OK"
     },
     "bib": {
      "status": 200,
-     "bytes": 14177,
+     "bytes": 14173,
      "check": "BibTeX OK"
     }
    },
@@ -449,9 +459,9 @@
   },
   "grant": {
    "status": 200,
-   "ms": 1172,
-   "run_id": "921b15fc1ee2",
-   "kind": null,
+   "ms": 1380,
+   "run_id": "8eccd1a860c5",
+   "kind": "literature",
    "n_sources": 36,
    "databases": {
     "OpenAlex": 30,
@@ -526,13 +536,253 @@
      "base": "OpenAlex + PubMed"
     }
    ]
+  },
+  "poster": {
+   "status": 200,
+   "ms": 2705,
+   "run_id": "24749b55adcd",
+   "kind": "report",
+   "sections": [
+    "Problème et contribution",
+    "Méthode",
+    "Résultats et limites"
+   ],
+   "extras": "poster",
+   "score": null,
+   "verdict": null,
+   "design": null,
+   "tables": 0,
+   "exports": {
+    "poster": {
+     "status": 200,
+     "bytes": 9682,
+     "check": "SVG OK"
+    },
+    "png": {
+     "status": 200,
+     "bytes": 104462,
+     "check": "PNG OK"
+    },
+    "docx": {
+     "status": 200,
+     "bytes": 39109,
+     "check": "zip/OOXML OK"
+    }
+   }
+  },
+  "manuscript": {
+   "status": 200,
+   "ms": 1179,
+   "run_id": "c3e37c8a939d",
+   "kind": "report",
+   "sections": [
+    "Résumé",
+    "1. Introduction",
+    "2. Méthode",
+    "3. Résultats",
+    "3.x Axe — Shift Work",
+    "3.x Axe — Biological",
+    "3.x Axe — Offspring & Rhythm",
+    "4. Discussion",
+    "5. Limites",
+    "6. Conclusion"
+   ],
+   "extras": "plain",
+   "score": null,
+   "verdict": null,
+   "design": null,
+   "tables": 0,
+   "exports": {
+    "docx": {
+     "status": 200,
+     "bytes": 43236,
+     "check": "zip/OOXML OK"
+    },
+    "md": {
+     "status": 200,
+     "bytes": 13965,
+     "check": "texte OK"
+    },
+    "bib": {
+     "status": 200,
+     "bytes": 15532,
+     "check": "BibTeX OK"
+    }
+   }
+  },
+  "data": {
+   "status": 200,
+   "ms": 996,
+   "run_id": "a1f2b0785114",
+   "kind": "report",
+   "sections": [
+    "Lecture des chiffres"
+   ],
+   "extras": "stats",
+   "score": null,
+   "verdict": null,
+   "design": null,
+   "tables": 5,
+   "exports": {
+    "csv": {
+     "status": 200,
+     "bytes": 9870,
+     "check": "CSV OK"
+    },
+    "docx": {
+     "status": 200,
+     "bytes": 38402,
+     "check": "zip/OOXML OK"
+    },
+    "md": {
+     "status": 200,
+     "bytes": 2521,
+     "check": "texte OK"
+    }
+   },
+   "charts": {
+    "years": {
+     "status": 200,
+     "bytes": 4328
+    },
+    "databases": {
+     "status": 200,
+     "bytes": 1583
+    },
+    "citations": {
+     "status": 200,
+     "bytes": 2095
+    }
+   }
+  },
+  "gap": {
+   "status": 200,
+   "ms": 1100,
+   "run_id": "b783da2eeabe",
+   "kind": "report",
+   "sections": [
+    "Verdict",
+    "Ce que les auteurs déclarent",
+    "Études à mener en priorité"
+   ],
+   "extras": "plain",
+   "score": 85,
+   "verdict": "Lacune plausible — à confirmer par une recherche systématique",
+   "design": null,
+   "tables": 1,
+   "exports": {
+    "docx": {
+     "status": 200,
+     "bytes": 38417,
+     "check": "zip/OOXML OK"
+    },
+    "md": {
+     "status": 200,
+     "bytes": 2836,
+     "check": "texte OK"
+    },
+    "bib": {
+     "status": 200,
+     "bytes": 2690,
+     "check": "BibTeX OK"
+    }
+   }
+  },
+  "design": {
+   "status": 200,
+   "ms": 943,
+   "run_id": "db6cd5777a59",
+   "kind": "report",
+   "sections": [
+    "Design recommandé",
+    "Population et échantillon",
+    "Plan d'analyse",
+    "Risques et parades"
+   ],
+   "extras": "plain",
+   "score": null,
+   "verdict": null,
+   "design": "Travail computationnel / banc d'essai",
+   "tables": 3,
+   "exports": {
+    "docx": {
+     "status": 200,
+     "bytes": 39549,
+     "check": "zip/OOXML OK"
+    },
+    "md": {
+     "status": 200,
+     "bytes": 4925,
+     "check": "texte OK"
+    },
+    "bib": {
+     "status": 200,
+     "bytes": 2790,
+     "check": "BibTeX OK"
+    }
+   }
+  },
+  "peer": {
+   "status": 200,
+   "ms": 129,
+   "run_id": "5885d0f743bb",
+   "kind": "report",
+   "sections": [
+    "Recommandation",
+    "Points à corriger en priorité",
+    "Détail des critères"
+   ],
+   "extras": "rubric",
+   "score": 83,
+   "verdict": null,
+   "design": null,
+   "tables": 1,
+   "exports": {
+    "docx": {
+     "status": 200,
+     "bytes": 37921,
+     "check": "zip/OOXML OK"
+    },
+    "md": {
+     "status": 200,
+     "bytes": 2558,
+     "check": "texte OK"
+    }
+   }
+  },
+  "polish": {
+   "status": 200,
+   "ms": 134,
+   "run_id": "aae4ae565895",
+   "kind": "report",
+   "sections": [
+    "Texte poli",
+    "Indicateurs de lisibilité"
+   ],
+   "extras": "diff",
+   "score": null,
+   "verdict": null,
+   "design": null,
+   "tables": 1,
+   "exports": {
+    "docx": {
+     "status": 200,
+     "bytes": 37510,
+     "check": "zip/OOXML OK"
+    },
+    "md": {
+     "status": 200,
+     "bytes": 1138,
+     "check": "texte OK"
+    }
+   }
   }
  },
  "refine": {
   "refine": {
    "status": 200,
-   "ms": 1777,
-   "parent_id": "8557b5de1a28",
+   "ms": 1417,
+   "parent_id": "8b496277c55c",
    "n_sources": 36,
    "query": "limiter aux études 2020-2026 sur les sédiments"
   },
@@ -546,20 +796,25 @@
  },
  "history": {
   "status": 200,
-  "count": 6,
+  "count": 10,
   "modes": [
+   "data",
+   "design",
    "figure",
+   "gap",
    "grant",
-   "lite",
-   "review",
-   "slides"
+   "manuscript",
+   "peer",
+   "polish",
+   "poster",
+   "review"
   ],
   "a_un_run_detaille": true
  },
  "documents": {
   "upload": {
    "status": 200,
-   "ms": 1767,
+   "ms": 1860,
    "pages": 15,
    "words": 6537,
    "images": 3,
@@ -577,7 +832,7 @@
   },
   "run_pdf": {
    "status": 200,
-   "ms": 150,
+   "ms": 165,
    "sections": [
     "Résumé et cadre",
     "Passages pertinents — « positional encoding »",
@@ -627,7 +882,7 @@
   },
   "analyse_stateless": {
    "status": 200,
-   "ms": 340,
+   "ms": 346,
    "sections": 4
   },
   "ask_stateless": {
@@ -641,7 +896,7 @@
  "tools": {
   "summarize": {
    "status": 200,
-   "ms": 125,
+   "ms": 133,
    "cles": [
     "bullets",
     "key_terms",
@@ -654,7 +909,7 @@
   },
   "humanize": {
    "status": 200,
-   "ms": 129,
+   "ms": 126,
    "cles": [
     "changes",
     "method",
@@ -666,7 +921,7 @@
   },
   "detect": {
    "status": 200,
-   "ms": 123,
+   "ms": 141,
    "cles": [
     "flagged",
     "label",
@@ -679,7 +934,7 @@
   },
   "outline": {
    "status": 200,
-   "ms": 120,
+   "ms": 129,
    "cles": [
     "method",
     "sections"
@@ -688,15 +943,15 @@
   },
   "citation": {
    "status": 200,
-   "ms": 411,
+   "ms": 868,
    "records": 5
   }
  },
  "stats": {
   "status": 200,
   "data": {
-   "runs": 7,
-   "sources_read": 194,
+   "runs": 14,
+   "sources_read": 367,
    "modes": {
     "lite": {
      "label": "Lite",
@@ -751,6 +1006,73 @@
       "proposal",
       "docx",
       "bib"
+     ]
+    },
+    "poster": {
+     "label": "Poster académique",
+     "description": "Poster trois colonnes (SVG vectoriel + PNG) ancré sur le corpus",
+     "limit": 30,
+     "artifacts": [
+      "poster",
+      "docx",
+      "bib"
+     ]
+    },
+    "peer": {
+     "label": "Évaluation par les pairs",
+     "description": "Grille de lecture en neuf points sur un manuscrit importé ou collé",
+     "limit": 0,
+     "artifacts": [
+      "docx",
+      "md"
+     ]
+    },
+    "manuscript": {
+     "label": "Composition de manuscrit",
+     "description": "Assemblage IMRaD sourcé, bibliographie cohérente",
+     "limit": 36,
+     "artifacts": [
+      "docx",
+      "md",
+      "bib"
+     ]
+    },
+    "data": {
+     "label": "Analyse de données",
+     "description": "Statistiques descriptives du corpus et graphiques SVG",
+     "limit": 36,
+     "artifacts": [
+      "csv",
+      "docx"
+     ]
+    },
+    "gap": {
+     "label": "Lacune de recherche",
+     "description": "Verdict sur la lacune : lacunes déclarées, saturation, fraîcheur",
+     "limit": 36,
+     "artifacts": [
+      "docx",
+      "md",
+      "bib"
+     ]
+    },
+    "design": {
+     "label": "Design & plan d'analyse",
+     "description": "Design recommandé, échantillon, plan d'analyse, calendrier",
+     "limit": 36,
+     "artifacts": [
+      "docx",
+      "md",
+      "bib"
+     ]
+    },
+    "polish": {
+     "label": "Polissage de manuscrit",
+     "description": "Passe de lisibilité déterministe sur un texte ou un PDF",
+     "limit": 0,
+     "artifacts": [
+      "docx",
+      "md"
      ]
     },
     "pdf": {

@@ -202,9 +202,9 @@ Aucun appel à un modèle de langage : tout est calculé par règles et statisti
 ## 7 bis. Audit de couverture
 
 `VERIFICATION.md` confronte chaque fonctionnalité de l'application d'origine à son équivalent
-Scholia, avec les mesures relevées en production (modes, artefacts, liens de citation) et la liste
-des manques assumés. Audit reproductible : `python verif_integration.py`, puis
-`python -m pytest tests -q` (15 tests).
+Scholia, avec les mesures relevées en production (13 modes, artefacts, liens de citation) et la liste
+des limites assumées. Audit reproductible : `python verif_integration.py`, puis
+`python -m pytest tests -q` (22 tests).
 
 ## 8. Déploiement
 

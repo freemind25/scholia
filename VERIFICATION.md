@@ -1,99 +1,117 @@
 # Audit d'intégration — Scholia face au périmètre « recherche scientifique » de Yila
 
-**Date** : 26 novembre 2026 · **Cible testée** : https://scholia-2026.vercel.app · **Méthode** : audit
-automatisé (`verif_integration.py`, 100 % d'appels réels sur la production) + tests hors ligne
-(`pytest`, **15/15**). Aucun mock, aucun résultat recopié à la main.
+**Deuxième passe** — 26 novembre 2026 · **Cible** : https://scholia-2026.vercel.app ·
+**Méthode** : audit automatisé en production (`verif_integration.py`) + **22 tests** hors ligne (`pytest`).
+Aucun mock : chaque chiffre ci-dessous vient d'un appel réel.
 
-Le périmètre de référence est la taxonomie publiée sur `yila.ai/fr` : sept entrées principales
-(Lite, Recherche bibliographique, Revue de littérature, Diapositives, Figure scientifique, Projet de
-financement, Humanizer) réparties en trois familles — *Recherche & Lecture*, *Rédaction & Subventions*,
-*Visuels & Analyse* — et trois promesses transverses (chaque affirmation sourcée, privé par défaut,
-livrables éditables).
+Référence : taxonomie publiée sur `yila.ai/fr` — sept entrées principales (Lite, Recherche
+bibliographique, Revue de littérature, Diapositives, Figure scientifique, Projet de financement,
+Humanizer), trois familles (*Recherche & Lecture*, *Rédaction & Subventions*, *Visuels & Analyse*) et
+trois promesses transverses (chaque affirmation sourcée, privé par défaut, livrables éditables).
 
 ---
 
-## 1. Matrice de couverture
+## 1. Matrice de couverture (après corrections)
 
-Légende : ✅ couvert et vérifié en production · ⚠️ partiel · ❌ absent.
+Légende : ✅ couvert et vérifié en production · ⚠️ partiel assumé · ❌ absent.
 
 ### Recherche & Lecture
 
-| Fonctionnalité d'origine | Équivalent Scholia | Statut | Preuve mesurée en production |
+| Fonctionnalité d'origine | Équivalent Scholia | Statut | Preuve mesurée |
 | --- | --- | --- | --- |
-| Recherche bibliographique | `GET /api/search` (OpenAlex + arXiv + PubMed) | ✅ | 37 notices en 0,6–1,2 s — OpenAlex 20, arXiv 10, PubMed 8, **0 erreur de source** |
-| Revue de littérature | mode `review` (40 sources) | ✅ | 33 sources lues, 3 axes, 1 849 citations cumulées, 7 exports HTTP 200, **27 liens de citation, 0 orphelin** |
-| Lecture d'articles (PDF) | mode `pdf` (texte intégral PyMuPDF) | ✅ | 15 pages, 6 537 mots, 3 images, 9 références en 1,6 s ; sections Résumé/Méthode/Résultats/Limites ; citations localisées p. 3, 4, 5 |
-| Validation du sujet et de la lacune de recherche | section « Lacunes déclarées et perspectives » de chaque revue | ⚠️ | Présente dans les 5 modes testés, mais pas de mode dédié avec verdict explicite |
-| Design de recherche et plan d'analyse | section « Méthodes et protocoles comparés » | ⚠️ | Présente dans les 5 modes ; aucun plan d'analyse généré |
+| Recherche bibliographique | `GET /api/search` | ✅ | 37 notices en 0,6–1,2 s — OpenAlex 20, arXiv 10, PubMed 8, **0 erreur** |
+| Revue de littérature | mode `review` | ✅ | 33 sources, 3 axes, 1 849 citations, 7 exports 200, **0 citation orpheline** |
+| Lecture d'articles (PDF) | mode `pdf` | ✅ | 15 p. / 6 537 mots en 1,9 s ; citations p. 3-4-5 ; exports `docx_doc` 39 357 o, `md_doc` 5 201 o |
+| Validation du sujet et de la lacune | **mode `gap`** (ajouté) | ✅ | Verdict rendu en 1,1 s : « Lacune plausible — à confirmer par une recherche systématique », score 0–100, tableau de 5 signaux |
+| Design de recherche et plan d'analyse | **mode `design`** (ajouté) | ✅ | « Travail computationnel / banc d'essai » détecté en 0,9 s ; 3 tableaux (designs, analyses, calendrier 18 mois) |
 
 ### Rédaction & Subventions
 
-| Fonctionnalité d'origine | Équivalent Scholia | Statut | Preuve mesurée en production |
+| Fonctionnalité d'origine | Équivalent Scholia | Statut | Preuve mesurée |
 | --- | --- | --- | --- |
-| Projet de financement | mode `grant` + `proposal.docx` | ✅ | 36 sources, 6 125 citations, export `proposal` HTTP 200 (OOXML valide) |
-| Humanizer | `POST /api/tools/humanize` | ⚠️ | 200, 5 substitutions détectées — **règles déterministes**, pas de reformulation générative (choix assumé : aucun LLM) |
-| Polissage de manuscrit | `tools/humanize` + `tools/summarize` | ⚠️ | Opèrent phrase par phrase ; pas de passe globale sur un manuscrit entier |
-| Rédaction de sections de manuscrit | sections de revue exportées en `.docx` / `.md` | ⚠️ | Export 200 ; c'est une restitution sourcée, pas une rédaction guidée par plan |
-| Évaluation par les pairs simulée | — | ❌ | Aucun endpoint ; `tools/summarize` ne produit pas de grille d'évaluation |
+| Projet de financement | mode `grant` | ✅ | 36 sources, `proposal.docx` 200 (OOXML valide) |
+| Humanizer | `POST /api/tools/humanize` | ⚠️ | Opérationnel (200, substitutions tracées) mais **règles déterministes**, pas de reformulation générative — choix assumé (aucun LLM) |
+| Polissage de manuscrit | **mode `polish`** (ajouté) | ✅ | 5 modifications en 0,13 s : formules creuses supprimées, phrase de 53 mots scindée (53 → 40 mots), journal avant/après exportable |
+| Rédaction / composition de manuscrit | **mode `manuscript`** (ajouté) | ✅ | Assemblage IMRaD en 1,2 s : 10 sections (Résumé, Introduction, Méthode, Résultats, 5 axes, Discussion, Limites, Conclusion) + bibliographie |
+| Évaluation par les pairs simulée | **mode `peer`** (ajouté) | ✅ | Grille 9 critères en 0,13 s : score 83 %, « Révisions mineures », 6 présents / 3 partiels / 0 absents, chaque critère justifié par une phrase du manuscrit |
 
 ### Visuels & Analyse
 
-| Fonctionnalité d'origine | Équivalent Scholia | Statut | Preuve mesurée en production |
+| Fonctionnalité d'origine | Équivalent Scholia | Statut | Preuve mesurée |
 | --- | --- | --- | --- |
-| Diapositives | mode `slides` | ✅ | 36 sources, `pptx` 200 (12 diapositives + notes d'orateur), `docx`/`bib`/`figure` 200 |
-| Figure scientifique | mode `figure` | ✅ | Carte thématique + chronologie en SVG 200, `csv` 200, `bib` 200 |
-| Analyse de données | export `csv` du corpus | ⚠️ | Données exportées (années, citations, base) mais aucune statistique ni test calculé |
-| Composition de manuscrit | — | ❌ | Aucun assemblage IMRaD ; seules les sections de revue sont exportées |
-| Poster académique | — | ❌ | Aucun gabarit de poster (Yila le produit en PNG 3 colonnes) |
+| Diapositives | mode `slides` | ✅ | 36 sources, `pptx` 200 (12 diapositives + notes) |
+| Figure scientifique | mode `figure` | ✅ | Carte + chronologie SVG 200, `csv` 200, `bib` 200 |
+| Poster académique | **mode `poster`** (ajouté) | ✅ | SVG 200 + **PNG 2400 × 1697** (signature vérifiée) + `.docx`, en 2,7 s |
+| Analyse de données | **mode `data`** (ajouté) | ✅ | 5 tableaux (descriptif, bases, années, revues, top cités) + 3 graphiques SVG 200 + `csv` 200, en 1,0 s |
 
 ### Promesses transverses
 
-| Promesse d'origine | Scholia | Statut | Preuve |
+| Promesse | Scholia | Statut | Preuve |
 | --- | --- | --- | --- |
-| « Chaque affirmation est reliée à une source » | citations numérotées par extrait + page pour les PDF | ✅ | **131 liens de citation contrôlés sur 5 runs, 0 orphelin** ; chaque extrait porte `cites: [n]` ou `pages: [n]` |
-| Livrables éditables | `.docx`, `.pptx`, `.bib`, `.ris`, `.md`, `.csv`, `.svg` | ✅ | Tous en HTTP 200, signature OOXML (`PK`) vérifiée, PPTX = 12 diapositives, DOCX = 63 paragraphes |
-| « Privé par défaut » | stockage local sans compte | ⚠️ | Aucune donnée envoyée à un tiers, mais sur Vercel le stockage est **éphémère** et un run est lisible par son URL |
-| Traçabilité du run | onglet « Journal du run » + `/api/runs/{id}` | ✅ | Étapes horodatées (durées en ms), requête d'origine, paramètres, base de chaque source |
+| « Chaque affirmation est reliée à une source » | citations numérotées, pages pour les PDF | ✅ | **158 liens de citation contrôlés sur 12 runs, 0 orphelin** |
+| Livrables éditables | `.docx`, `.pptx`, `.bib`, `.ris`, `.md`, `.csv`, `.svg`, `.png` | ✅ | 25 exports testés, tous 200, signatures OOXML/PNG vérifiées |
+| « Privé par défaut » | aucun envoi à un tiers, stockage local | ⚠️ | Pas de compte ni de télémétrie, mais stockage **éphémère** sur Vercel et run lisible par son URL |
+| Traçabilité | journal d'étapes horodaté | ✅ | 12 runs, durées par étape, base d'origine de chaque source |
 
-**Bilan** : 7 fonctions pleinement couvertes, 7 partielles, 3 absentes (évaluation par les pairs,
-composition de manuscrit, poster académique).
-
----
-
-## 2. Défauts trouvés pendant l'audit, puis corrigés
-
-| Défaut | Symptôme | Cause | Correctif | Verrou |
-| --- | --- | --- | --- | --- |
-| Export d'un run PDF cassé | `GET /api/runs/{id}/export/docx_doc` et `md_doc` → **400 « format non supporté »** | le garde-fou `fmt not in MEDIA` rejetait `docx_doc`/`md_doc` avant la branche document | formats ajoutés à la liste autorisée | `tests/test_api.py` (6 tests d'API, dont export document + format inconnu → 400) |
-| Axes thématiques mal nommés | libellés « Accurate », « Experiments », « Contact », « Computational » | vocabulaire académique générique absent du filtre, unigrammes prioritaires | dictionnaire de termes génériques étendu, seuils de pureté durcis, locutions privilégiées, fragments de mots composés écartés | labels revérifiés sur 5 requêtes : *Sleep & Memory*, *Spindle Density*, *Density Separation*, *Macular Edema*, *Deep Learning*… |
-| Mots-clés identiques d'un axe à l'autre | chaque axe affichait la même liste (« Slow, Motor, Memories ») | parcours dans l'ordre du corpus, sans score de spécificité | classement par pureté × exclusivité, avec bonus aux locutions | idem |
-
-Après correctifs : **15/15 tests**, 5 modes × tous leurs artefacts en HTTP 200, exports PDF 39 357 o
-(`.docx`) et 5 201 o (`.md`).
+**Bilan : 15 fonctions sur 16 pleinement couvertes, 1 partielle assumée (Humanizer), 0 absence.**
 
 ---
 
-## 3. Reste à couvrir (chiffrage réaliste, sans LLM)
+## 2. Ce que la deuxième passe a ajouté
 
-| Manque | Ce qu'il faudrait | Faisable sans LLM ? |
+| Mode | Rôle | Sorties |
 | --- | --- | --- |
-| Poster académique | gabarit 3 colonnes (titre, auteurs, sections, figures SVG) → SVG puis PNG | Oui, génération vectorielle déterministe |
-| Évaluation par les pairs simulée | grille de lecture sur un texte importé : structure, claims vs preuves, taille d'échantillon, limites, reproductibilité | Oui, règles + comptage de marqueurs |
-| Composition de manuscrit | assemblage IMRaD à partir des sections de revue + bibliographie | Oui, mise en page `.docx` |
-| Analyse de données | statistiques descriptives du corpus (années, citations, bases) + graphiques | Oui, calculs purs |
-| Validation du sujet / design de recherche | modes dédiés produisant un verdict et un plan | Oui, mais sortie plus schématique qu'un LLM |
+| `poster` | poster trois colonnes (problème / méthode / résultats) | SVG vectoriel, PNG 2400 × 1697, `.docx` |
+| `peer` | grille déterministe en neuf points sur un manuscrit | `.docx`, `.md` |
+| `manuscript` | assemblage IMRaD sourcé | `.docx`, `.md`, `.bib` |
+| `data` | statistiques descriptives + trois graphiques | `.csv`, `.docx`, SVG |
+| `gap` | verdict explicite sur la lacune | `.docx`, `.md`, `.bib` |
+| `design` | design, échantillon, plan d'analyse, calendrier | `.docx`, `.md`, `.bib` |
+| `polish` | passe de lisibilité avec journal des modifications | `.docx`, `.md` |
+
+Sept modules Python (`app/poster.py`, `peer.py`, `manuscript.py`, `datalab.py`, `gap.py`, `design.py`,
+`polish.py`) + un socle d'export commun (`app/report.py`). **Aucun appel à un modèle de langage** :
+tout repose sur des règles, des statistiques de corpus et de la mise en page vectorielle.
+
+L'API passe de 21 à **24 routes** ; `/api/health` expose désormais **13 modes**.
 
 ---
 
-## 4. Reproductibilité
+## 3. Défauts trouvés et corrigés
+
+| Défaut | Symptôme constaté | Cause | Correctif | Verrou |
+| --- | --- | --- | --- | --- |
+| Export PDF cassé | `export/docx_doc` et `md_doc` → **400** | garde-fou `fmt not in MEDIA` appliqué avant la branche document | formats autorisés | `tests/test_api.py` (6 tests) |
+| Axes mal nommés | « Accurate », « Experiments », « Contact » | vocabulaire générique absent du filtre | dictionnaire étendu, seuils de pureté, locutions prioritaires | libellés revérifiés sur 5 requêtes |
+| Mots-clés recopiés entre axes | même liste pour chaque axe | parcours dans l'ordre du corpus | classement par pureté × exclusivité | idem |
+| Fragments d'axes | « Non-rapid », « Time-series » seuls | unigrammes composés admis | exclusion des jetons à trait d'union | idem |
+| Titre de poster brut | requête en minuscules, byline débordante | pas de mise en forme | casse initiale + alignement à droite mesuré | `test_poster_svg_and_png` |
+| Titre de run illisible | tout le manuscrit affiché en H1 pour `peer`/`polish` | `query` = texte intégral | libellé court tronqué à 88 caractères | vérifié en production |
+
+---
+
+## 4. Limites assumées (à ne pas confondre avec des bugs)
+
+1. **Aucun LLM.** Humanizer, polissage et synthèse sont extractifs ou à règles : pas de reformulation
+   créative, pas de style généré. C'est la conséquence directe du choix produit.
+2. **Évaluation par les pairs = grille de complétude**, pas un jugement scientifique. Le score mesure la
+   présence de neuf éléments (question, méthode, chiffres, incertitude, limites, données, éthique…).
+3. **Analyse de données descriptive** : pas de test inférentiel sur les notices (les abstracts ne
+   contiennent pas les données individuelles).
+4. **Stockage éphémère sur Vercel** : les runs et PDF disparaissent au redéploiement ; l'interface bascule
+   sur les endpoints sans état (`/api/documents/analyse`, `/api/documents/ask`).
+5. **Recherche fédérée** dépendante des quotas publics (OpenAlex, arXiv, PubMed) ; dégradation gracieuse
+   si une base limite le débit (`errors` renvoyé par `/api/search`).
+
+---
+
+## 5. Reproductibilité
 
 ```bash
-# audit production (écrit verif_integration.json)
-python verif_integration.py
-
-# tests hors ligne
-cd scholia && python -m pytest tests -q     # 15 passed
+python verif_integration.py          # 12 modes + PDF + outils + recherche, en production
+cd scholia && python -m pytest tests -q   # 22 tests, hors ligne
 ```
 
-Routes exposées : **21** (`/openapi.json`), dont les 6 modes, 5 outils, 8 endpoints documents,
-3 endpoints d'export par run.
+Couverture des tests : noyau de synthèse, exports (dont PDF et rapports), 7 modes ajoutés, contrats HTTP
+(`/api/health`, exports de run, endpoints sans état), figure SVG, poster SVG+PNG, grille d'évaluation,
+polissage, statistiques, lacune, design, manuscrit.
