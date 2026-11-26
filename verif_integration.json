@@ -3,22 +3,22 @@
   "/": {
    "status": 200,
    "bytes": 23481,
-   "ms": 278
+   "ms": 164
   },
   "/app": {
    "status": 200,
    "bytes": 3602,
-   "ms": 270
+   "ms": 232
   },
   "/api/docs": {
    "status": 200,
    "bytes": 1006,
-   "ms": 305
+   "ms": 153
   },
   "/openapi.json": {
    "status": 200,
-   "bytes": 18157,
-   "ms": 260,
+   "bytes": 19601,
+   "ms": 183,
    "paths": [
     "/",
     "/api/documents",
@@ -27,6 +27,8 @@
     "/api/documents/{doc_id}",
     "/api/documents/{doc_id}/ask",
     "/api/health",
+    "/api/render/chart.svg",
+    "/api/render/poster.png",
     "/api/runs",
     "/api/runs/{run_id}",
     "/api/runs/{run_id}/artifacts/chart/{which}.svg",
@@ -49,7 +51,7 @@
   "/api/health": {
    "status": 200,
    "bytes": 223,
-   "ms": 133,
+   "ms": 140,
    "json": {
     "ok": true,
     "modes": [
@@ -67,10 +69,10 @@
      "polish",
      "pdf"
     ],
-    "time": "2026-11-26T17:07:45.632572+00:00",
+    "time": "2026-11-26T17:14:56.659937+00:00",
     "storage": {
      "ephemeral": true,
-     "runs": 0,
+     "runs": 1,
      "documents": 0
     }
    }
@@ -78,7 +80,7 @@
  },
  "search": {
   "status": 200,
-  "ms": 1263,
+  "ms": 1093,
   "count": 37,
   "per_source": {
    "OpenAlex": 20,
@@ -118,8 +120,8 @@
  "modes": {
   "lite": {
    "status": 200,
-   "ms": 605,
-   "run_id": "678d932bd014",
+   "ms": 595,
+   "run_id": "ed08fda6ae7e",
    "kind": "literature",
    "n_sources": 17,
    "databases": {
@@ -132,15 +134,15 @@
    "citations": 1791,
    "sections": [
     "Cadrage du corpus",
-    "Memory & Spindle",
-    "Traces",
+    "Memory & Sleep",
+    "Spindles & Consolidation",
     "Méthodes et protocoles comparés",
     "Résultats et force des preuves",
     "Lacunes déclarées et perspectives"
    ],
    "themes": [
-    "Memory & Spindle",
-    "Traces"
+    "Memory & Sleep",
+    "Spindles & Consolidation"
    ],
    "steps": [
     "Recherche fédérée",
@@ -151,17 +153,17 @@
    "exports": {
     "docx": {
      "status": 200,
-     "bytes": 41881,
+     "bytes": 41648,
      "check": "zip/OOXML OK"
     },
     "bib": {
      "status": 200,
-     "bytes": 6751,
+     "bytes": 6926,
      "check": "BibTeX OK"
     },
     "md": {
      "status": 200,
-     "bytes": 9629,
+     "bytes": 9197,
      "check": "texte OK"
     }
    },
@@ -195,8 +197,8 @@
   },
   "review": {
    "status": 200,
-   "ms": 1075,
-   "run_id": "8b496277c55c",
+   "ms": 863,
+   "run_id": "8252029eaa0a",
    "kind": "literature",
    "n_sources": 33,
    "databases": {
@@ -235,7 +237,7 @@
     },
     "pptx": {
      "status": 200,
-     "bytes": 77562,
+     "bytes": 77561,
      "check": "zip/OOXML OK"
     },
     "bib": {
@@ -294,8 +296,8 @@
   },
   "slides": {
    "status": 200,
-   "ms": 791,
-   "run_id": "88e12fea06aa",
+   "ms": 970,
+   "run_id": "dfe3387462a8",
    "kind": "literature",
    "n_sources": 36,
    "databases": {
@@ -330,7 +332,7 @@
    "exports": {
     "pptx": {
      "status": 200,
-     "bytes": 77471,
+     "bytes": 77472,
      "check": "zip/OOXML OK"
     },
     "docx": {
@@ -379,8 +381,8 @@
   },
   "figure": {
    "status": 200,
-   "ms": 1277,
-   "run_id": "03b3308ae40e",
+   "ms": 1264,
+   "run_id": "a8f3ca33ee5a",
    "kind": "literature",
    "n_sources": 36,
    "databases": {
@@ -459,13 +461,13 @@
   },
   "grant": {
    "status": 200,
-   "ms": 1380,
-   "run_id": "8eccd1a860c5",
+   "ms": 1640,
+   "run_id": "23d2010a4a7e",
    "kind": "literature",
    "n_sources": 36,
    "databases": {
     "OpenAlex": 30,
-    "PubMed": 10,
+    "PubMed": 9,
     "arXiv": 1
    },
    "n_themes": 3,
@@ -473,17 +475,17 @@
    "citations": 6125,
    "sections": [
     "Cadrage du corpus",
-    "Macular Edema",
-    "Deep Learning",
+    "Diabetic & Retinopathy",
     "Artificial Intelligence",
+    "Deep Learning",
     "Méthodes et protocoles comparés",
     "Résultats et force des preuves",
     "Lacunes déclarées et perspectives"
    ],
    "themes": [
-    "Macular Edema",
-    "Deep Learning",
-    "Artificial Intelligence"
+    "Diabetic & Retinopathy",
+    "Artificial Intelligence",
+    "Deep Learning"
    ],
    "steps": [
     "Recherche fédérée",
@@ -495,17 +497,17 @@
    "exports": {
     "proposal": {
      "status": 200,
-     "bytes": 42101,
+     "bytes": 42141,
      "check": "zip/OOXML OK"
     },
     "docx": {
      "status": 200,
-     "bytes": 44420,
+     "bytes": 44394,
      "check": "zip/OOXML OK"
     },
     "bib": {
      "status": 200,
-     "bytes": 15683,
+     "bytes": 15720,
      "check": "BibTeX OK"
     }
    },
@@ -533,14 +535,14 @@
      "titre": "Pivotal Evaluation of an Artificial Intelligence System for ",
      "annee": 2021,
      "doi": "10.1001/jamanetworkopen.2021.34254",
-     "base": "OpenAlex + PubMed"
+     "base": "OpenAlex"
     }
    ]
   },
   "poster": {
    "status": 200,
-   "ms": 2705,
-   "run_id": "24749b55adcd",
+   "ms": 1190,
+   "run_id": "d62064925ad0",
    "kind": "report",
    "sections": [
     "Problème et contribution",
@@ -555,7 +557,7 @@
    "exports": {
     "poster": {
      "status": 200,
-     "bytes": 9682,
+     "bytes": 11564,
      "check": "SVG OK"
     },
     "png": {
@@ -572,8 +574,8 @@
   },
   "manuscript": {
    "status": 200,
-   "ms": 1179,
-   "run_id": "c3e37c8a939d",
+   "ms": 1462,
+   "run_id": "8695e5c00caf",
    "kind": "report",
    "sections": [
     "Résumé",
@@ -612,8 +614,8 @@
   },
   "data": {
    "status": 200,
-   "ms": 996,
-   "run_id": "a1f2b0785114",
+   "ms": 1191,
+   "run_id": "83a3f569b286",
    "kind": "report",
    "sections": [
     "Lecture des chiffres"
@@ -657,8 +659,8 @@
   },
   "gap": {
    "status": 200,
-   "ms": 1100,
-   "run_id": "b783da2eeabe",
+   "ms": 1051,
+   "run_id": "9803f5dc651b",
    "kind": "report",
    "sections": [
     "Verdict",
@@ -690,8 +692,8 @@
   },
   "design": {
    "status": 200,
-   "ms": 943,
-   "run_id": "db6cd5777a59",
+   "ms": 867,
+   "run_id": "6ff8bacffe71",
    "kind": "report",
    "sections": [
     "Design recommandé",
@@ -724,8 +726,8 @@
   },
   "peer": {
    "status": 200,
-   "ms": 129,
-   "run_id": "5885d0f743bb",
+   "ms": 141,
+   "run_id": "aa6c742594a3",
    "kind": "report",
    "sections": [
     "Recommandation",
@@ -752,8 +754,8 @@
   },
   "polish": {
    "status": 200,
-   "ms": 134,
-   "run_id": "aae4ae565895",
+   "ms": 129,
+   "run_id": "3e64e354aaa9",
    "kind": "report",
    "sections": [
     "Texte poli",
@@ -781,8 +783,8 @@
  "refine": {
   "refine": {
    "status": 200,
-   "ms": 1417,
-   "parent_id": "8b496277c55c",
+   "ms": 1355,
+   "parent_id": "8252029eaa0a",
    "n_sources": 36,
    "query": "limiter aux études 2020-2026 sur les sédiments"
   },
@@ -814,7 +816,7 @@
  "documents": {
   "upload": {
    "status": 200,
-   "ms": 1860,
+   "ms": 1837,
    "pages": 15,
    "words": 6537,
    "images": 3,
@@ -832,7 +834,7 @@
   },
   "run_pdf": {
    "status": 200,
-   "ms": 165,
+   "ms": 205,
    "sections": [
     "Résumé et cadre",
     "Passages pertinents — « positional encoding »",
@@ -882,7 +884,7 @@
   },
   "analyse_stateless": {
    "status": 200,
-   "ms": 346,
+   "ms": 285,
    "sections": 4
   },
   "ask_stateless": {
@@ -896,7 +898,7 @@
  "tools": {
   "summarize": {
    "status": 200,
-   "ms": 133,
+   "ms": 117,
    "cles": [
     "bullets",
     "key_terms",
@@ -909,7 +911,7 @@
   },
   "humanize": {
    "status": 200,
-   "ms": 126,
+   "ms": 127,
    "cles": [
     "changes",
     "method",
@@ -921,7 +923,7 @@
   },
   "detect": {
    "status": 200,
-   "ms": 141,
+   "ms": 132,
    "cles": [
     "flagged",
     "label",
@@ -943,15 +945,15 @@
   },
   "citation": {
    "status": 200,
-   "ms": 868,
+   "ms": 404,
    "records": 5
   }
  },
  "stats": {
   "status": 200,
   "data": {
-   "runs": 14,
-   "sources_read": 367,
+   "runs": 15,
+   "sources_read": 396,
    "modes": {
     "lite": {
      "label": "Lite",

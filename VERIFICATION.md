@@ -1,7 +1,7 @@
 # Audit d'intégration — Scholia face au périmètre « recherche scientifique » de Yila
 
 **Deuxième passe** — 26 novembre 2026 · **Cible** : https://scholia-2026.vercel.app ·
-**Méthode** : audit automatisé en production (`verif_integration.py`) + **22 tests** hors ligne (`pytest`).
+**Méthode** : audit automatisé en production (`verif_integration.py`) + **24 tests** hors ligne (`pytest`).
 Aucun mock : chaque chiffre ci-dessous vient d'un appel réel.
 
 Référence : taxonomie publiée sur `yila.ai/fr` — sept entrées principales (Lite, Recherche
@@ -48,8 +48,8 @@ Légende : ✅ couvert et vérifié en production · ⚠️ partiel assumé · �
 
 | Promesse | Scholia | Statut | Preuve |
 | --- | --- | --- | --- |
-| « Chaque affirmation est reliée à une source » | citations numérotées, pages pour les PDF | ✅ | **158 liens de citation contrôlés sur 12 runs, 0 orphelin** |
-| Livrables éditables | `.docx`, `.pptx`, `.bib`, `.ris`, `.md`, `.csv`, `.svg`, `.png` | ✅ | 25 exports testés, tous 200, signatures OOXML/PNG vérifiées |
+| « Chaque affirmation est reliée à une source » | citations numérotées, pages pour les PDF | ✅ | **131 liens de citation contrôlés sur 10 runs de corpus, 0 orphelin** |
+| Livrables éditables | `.docx`, `.pptx`, `.bib`, `.ris`, `.md`, `.csv`, `.svg`, `.png` | ✅ | **39 exports testés sur 12 modes, tous 200**, signatures OOXML/PNG vérifiées |
 | « Privé par défaut » | aucun envoi à un tiers, stockage local | ⚠️ | Pas de compte ni de télémétrie, mais stockage **éphémère** sur Vercel et run lisible par son URL |
 | Traçabilité | journal d'étapes horodaté | ✅ | 12 runs, durées par étape, base d'origine de chaque source |
 
@@ -73,7 +73,11 @@ Sept modules Python (`app/poster.py`, `peer.py`, `manuscript.py`, `datalab.py`, 
 `polish.py`) + un socle d'export commun (`app/report.py`). **Aucun appel à un modèle de langage** :
 tout repose sur des règles, des statistiques de corpus et de la mise en page vectorielle.
 
-L'API passe de 21 à **24 routes** ; `/api/health` expose désormais **13 modes**.
+L'API passe de 21 à **26 routes** ; `/api/health` expose désormais **13 modes**.
+
+Les images sont **autoportantes** : le SVG du poster et les trois graphiques voyagent dans le run
+lui-même, et le PNG est produit par `POST /api/render/poster.png` à partir du poster transmis —
+aucune image ne dépend donc du stockage de l'instance qui a servi la requête.
 
 ---
 
@@ -87,6 +91,8 @@ L'API passe de 21 à **24 routes** ; `/api/health` expose désormais **13 modes*
 | Fragments d'axes | « Non-rapid », « Time-series » seuls | unigrammes composés admis | exclusion des jetons à trait d'union | idem |
 | Titre de poster brut | requête en minuscules, byline débordante | pas de mise en forme | casse initiale + alignement à droite mesuré | `test_poster_svg_and_png` |
 | Titre de run illisible | tout le manuscrit affiché en H1 pour `peer`/`polish` | `query` = texte intégral | libellé court tronqué à 88 caractères | vérifié en production |
+| Images 404 en production | poster et graphiques absents (`404`) quand la requête tombait sur une autre instance | images servies par URL, donc liées au stockage local de l'instance | SVG embarqué dans le run + PNG rendu par `POST /api/render/poster.png` | 3 images chargées sur 3, aucune erreur console |
+| Poster SVG illisible | textes superposés dans le navigateur | retours à la ligne calculés avec DejaVu, substituts de police côté navigateur | `textLength` + `lengthAdjust` sur chaque ligne, aperçu affiché depuis le PNG serveur | capture navigateur vérifiée |
 
 ---
 

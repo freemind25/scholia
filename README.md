@@ -204,7 +204,7 @@ Aucun appel à un modèle de langage : tout est calculé par règles et statisti
 `VERIFICATION.md` confronte chaque fonctionnalité de l'application d'origine à son équivalent
 Scholia, avec les mesures relevées en production (13 modes, artefacts, liens de citation) et la liste
 des limites assumées. Audit reproductible : `python verif_integration.py`, puis
-`python -m pytest tests -q` (22 tests).
+`python -m pytest tests -q` (24 tests).
 
 ## 8. Déploiement
 
