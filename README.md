@@ -207,6 +207,32 @@ vercel deploy --prod
 vercel deploy --prod --token=$VERCEL_TOKEN
 ```
 
+**Point critique (vérifié en production)** : laisser Vercel détecter le preset *FastAPI* casse le
+routage (toutes les URLs renvoient `{"detail":"Not Found"}`). Le projet doit être en framework
+**« Other »** — sinon les réécritures sont consommées par le preset avant d'atteindre la fonction :
+
+```bash
+curl -X PATCH "https://api.vercel.com/v9/projects/$PROJECT_ID?teamId=$TEAM_ID" \
+  -H "Authorization: Bearer $VERCEL_TOKEN" -H "Content-Type: application/json" \
+  -d '{"framework":null}'
+```
+
+**Stockage éphémère** : sur Vercel, `app/store.py` bascule sur `/tmp` (`storage.ephemeral: true`
+dans `/api/health`) : runs et PDF disparaissent au redéploiement ou si la requête suivante touche une
+autre instance. L'interface gère ce cas — l'import renvoie aussi le document extrait, et deux
+endpoints sans état prennent le relais :
+
+| Endpoint | Corps | Usage |
+| --- | --- | --- |
+| `POST /api/documents/analyse` | `{document, question?}` | analyse complète d'un document transmis |
+| `POST /api/documents/ask` | `{document, question, k}` | passages cités par page, sans stockage |
+
+Déploiement réel de ce dépôt : **https://scholia-cyan.vercel.app** (projet `scholia`,
+région `iad1`). Vérifié en production : pages `/` et `/app`, `/api/health`,
+run fédéré (OpenAlex + PubMed + arXiv en ~0,9 s), import d'un PDF de 2,7 Mo en 1,6 s,
+export `.docx`, recherche dans le PDF et endpoints d'outils — y compris en mode sans état
+(`/api/documents/analyse`, `/api/documents/ask`).
+
 Contraintes à connaître :
 
 | Contrainte | Conséquence | Contournement |

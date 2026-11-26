@@ -341,17 +341,60 @@
     };
   }
 
-  async function startRun({ query, mode, sources, documentId }) {
+  async function localDocumentRun(doc, question) {
+    const rev = await api('/api/documents/analyse', {
+      method: 'POST',
+      body: JSON.stringify({ document: doc }),
+    });
+    const st = rev.stats || {};
+    return {
+      id: 'local-' + Math.random().toString(16).slice(2, 12),
+      kind: 'document',
+      query: question || doc.title || doc.filename || 'Document',
+      mode: 'pdf',
+      mode_label: 'Lecture de PDF',
+      created_at: new Date().toISOString(),
+      elapsed_ms: 0,
+      steps: [
+        { key: 'read_pdf', label: 'Extraction du texte intégral', detail: `${st.pages} page(s) · ${st.words} mots · ${st.chunks} passages indexés`, duration_ms: 0, status: 'done' },
+        { key: 'structure', label: 'Détection de la structure', detail: `${st.sections} section(s) · ${st.references} référence(s)`, duration_ms: 0, status: 'done' },
+        { key: 'extract', label: 'Sélection des extraits cités', detail: `${(rev.sections || []).reduce((n, x) => n + (x.evidence || []).length, 0)} extraits avec numéro de page`, duration_ms: 0, status: 'done' },
+      ],
+      document: {
+        id: doc.id,
+        filename: doc.filename,
+        title: (doc.meta || {}).title,
+        authors: (doc.meta || {}).authors,
+        pages: (doc.meta || {}).pages,
+        words: (doc.meta || {}).words,
+        images: (doc.meta || {}).images,
+      },
+      doc_review: rev,
+      doc_pages: (doc.pages || []).map((p, i) => ({ n: p.page || i + 1, text: p.text || '', words: (p.text || '').split(/\s+/).filter(Boolean).length })),
+      review: { stats: { n_sources: 0, n_themes: 0, year_min: null, year_max: null, total_citations: 0, databases: {}, n_retrieved: 0, n_with_abstract: 0 } },
+      artifacts: ['docx_doc', 'md_doc'],
+      local: true,
+    };
+  }
+
+  async function startRun({ query, mode, sources, documentId, documentPayload }) {
     if (state.busy) return;
     state.busy = true;
     topPill.textContent = 'run en cours';
     topPill.className = 'pill warn';
     const progress = showProgress(query, mode);
     try {
-      const run = await api('/api/runs', {
-        method: 'POST',
-        body: JSON.stringify({ query, mode, sources, document_id: documentId || null }),
-      });
+      let run;
+      try {
+        run = await api('/api/runs', {
+          method: 'POST',
+          body: JSON.stringify({ query, mode, sources, document_id: documentId || null }),
+        });
+      } catch (err) {
+        if (mode !== 'pdf' || !(documentPayload || state.docPayload)) throw err;
+        run = await localDocumentRun(documentPayload || state.docPayload, query);
+        toast('Stockage éphémère : lecture effectuée sans état serveur.');
+      }
       progress.finish();
       state.run = run;
       state.tab = run.kind === 'document' ? 'lecture' : (run.mode === 'grant' ? 'projet' : 'revue');
@@ -481,6 +524,7 @@
       const res = await fetch('/api/documents', { method: 'POST', body: form });
       const doc = await res.json();
       if (!res.ok) throw new Error(doc.detail || doc.error || 'Import impossible');
+      state.docPayload = doc.document || null;  // mode sans état (serverless)
       progress.finish();
       state.busy = false;
       await refreshDocs();
@@ -490,6 +534,7 @@
         mode: 'pdf',
         sources: [],
         documentId: doc.id,
+        documentPayload: doc.document || null,
       });
     } catch (err) {
       progress.fail(err.message);
@@ -711,7 +756,13 @@
   async function loadDocPages() {
     const run = state.run;
     if (!run || run.kind !== 'document' || run.doc_pages) return;
-    const doc = await api('/api/documents/' + run.document.id);
+    let doc = null;
+    try {
+      doc = await api('/api/documents/' + run.document.id);
+    } catch (err) {
+      if (!state.docPayload) throw err;
+      doc = state.docPayload;
+    }
     run.doc_pages = (doc.pages || []).map((p) => ({
       n: p.n,
       images: p.images,
@@ -752,10 +803,19 @@
     state.busy = true;
     topPill.textContent = 'recherche dans le PDF';
     try {
-      const res = await api(`/api/documents/${run.document.id}/ask`, {
-        method: 'POST',
-        body: JSON.stringify({ question, k: 5 }),
-      });
+      let res;
+      try {
+        res = await api(`/api/documents/${run.document.id}/ask`, {
+          method: 'POST',
+          body: JSON.stringify({ question, k: 5 }),
+        });
+      } catch (err) {
+        if (!state.docPayload) throw err;
+        res = await api('/api/documents/ask', {
+          method: 'POST',
+          body: JSON.stringify({ document: state.docPayload, question, k: 5 }),
+        });
+      }
       state.qa = { question, hits: res.hits, note: res.note };
       state.tab = 'questions';
       renderDocumentRun();

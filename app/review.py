@@ -239,6 +239,8 @@ GENERIC = {
     "specific", "particular", "multiple", "several", "further", "future", "better", "higher", "lower",
     "improved", "increased", "reduced", "positive", "negative", "strong", "weak", "large", "small",
     "sources", "impacts", "effects", "health", "risk", "risks", "review", "overview", "insights",
+    "related", "provides", "provide", "shows", "show", "using", "based", "studies", "study",
+    "article", "articles", "paper", "papers", "approach", "approaches", "including", "respect",
     "knowledge", "understanding", "evidence", "literature", "article", "articles", "role",
 }
 

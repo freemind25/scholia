@@ -228,6 +228,7 @@ async def upload_document(file: UploadFile = File(...)) -> dict[str, Any]:
     _doc_path(doc_id).write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     return {
         "id": doc_id,
+        "document": doc,
         "filename": doc["filename"],
         "title": doc["meta"].get("title"),
         "authors": doc["meta"].get("authors"),
@@ -235,6 +236,37 @@ async def upload_document(file: UploadFile = File(...)) -> dict[str, Any]:
         "words": doc["meta"].get("words"),
         "images": doc["meta"].get("images"),
         "references": doc["references"].get("count"),
+    }
+
+
+class DocumentPayload(BaseModel):
+    document: dict[str, Any]
+    question: str | None = Field(default=None, max_length=400)
+
+
+class AskDocPayload(BaseModel):
+    document: dict[str, Any]
+    question: str = Field(min_length=3, max_length=400)
+    k: int = Field(default=5, ge=1, le=10)
+
+
+@app.post("/api/documents/analyse")
+def analyse_payload(payload: DocumentPayload) -> dict[str, Any]:
+    """Analyse un document transmis dans la requête (aucun stockage serveur)."""
+    doc = payload.document
+    if not doc.get("pages"):
+        raise HTTPException(400, "document vide")
+    return pdfmod.build_document_review(doc, payload.question)
+
+
+@app.post("/api/documents/ask")
+def ask_payload(payload: AskDocPayload) -> dict[str, Any]:
+    """Recherche de passages dans un document transmis (aucun stockage serveur)."""
+    hits = pdfmod.retrieve(payload.document, payload.question, k=payload.k)
+    return {
+        "question": payload.question,
+        "hits": hits,
+        "note": "Récupération lexicale (TF-IDF) sur les passages du PDF : aucune reformulation, la page est indiquée.",
     }
 
 
